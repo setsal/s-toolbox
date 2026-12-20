@@ -75,13 +75,13 @@ export function Layout({
           </div>
           <button
             type="button"
-            class="btn btn-sm"
-            style={{ width: '100%', justifyContent: 'center' }}
+            class="btn btn-sm settings-btn"
             onClick={onOpenSettings}
             title={messages.settingsLabel}
+            aria-label={messages.settingsLabel}
           >
-            <SettingsIcon size={15} />
-            <span>{messages.settingsLabel}</span>
+            <SettingsIcon size={16} />
+            <span class="settings-btn-label">{messages.settingsLabel}</span>
           </button>
         </div>
       </aside>
