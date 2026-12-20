@@ -9,6 +9,21 @@ interface DropZoneProps {
   hint?: string;
 }
 
+function matchesAccept(file: File, accept: string): boolean {
+  const tokens = accept
+    .split(',')
+    .map((t) => t.trim().toLowerCase())
+    .filter(Boolean);
+  if (tokens.length === 0 || tokens.includes('*/*')) return true;
+  const fileType = file.type.toLowerCase();
+  const fileName = file.name.toLowerCase();
+  return tokens.some((token) => {
+    if (token.startsWith('.')) return fileName.endsWith(token);
+    if (token.endsWith('/*')) return fileType.startsWith(token.slice(0, -1));
+    return fileType === token;
+  });
+}
+
 export function DropZone({
   accept = 'image/*',
   multiple = true,
@@ -20,14 +35,17 @@ export function DropZone({
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
+    if (!accept.toLowerCase().includes('image') && !accept.includes('*/*')) {
+      return;
+    }
     const handlePaste = (e: ClipboardEvent) => {
       const items = e.clipboardData?.items;
       if (!items) return;
       const files: File[] = [];
       for (const item of items) {
-        if (item.kind === 'file' && item.type.startsWith('image/')) {
+        if (item.kind === 'file') {
           const file = item.getAsFile();
-          if (file) files.push(file);
+          if (file && matchesAccept(file, accept)) files.push(file);
         }
       }
       if (files.length > 0) {
@@ -37,13 +55,13 @@ export function DropZone({
     };
     window.addEventListener('paste', handlePaste);
     return () => window.removeEventListener('paste', handlePaste);
-  }, [onFiles]);
+  }, [accept, onFiles]);
 
   const handleDrop = (e: DragEvent) => {
     e.preventDefault();
     setDragging(false);
     const files = Array.from(e.dataTransfer?.files ?? []).filter((f) =>
-      f.type.startsWith('image/')
+      matchesAccept(f, accept)
     );
     if (files.length > 0) onFiles(files);
   };
