@@ -2,6 +2,8 @@
 
 A minimal, privacy-first, offline-ready utility web app built with **Preact**, **TypeScript**, and **Vite**. Everything runs 100% client-side in browser memory—zero uploads, zero telemetry, and production builds enforce `connect-src 'none'`.
 
+**Live App:** https://stoolbox.setsal.dev/
+
 - **Bilingual UI**: Traditional Chinese (`zh-Hant`) & English (`en`)
 - **Theme & Favorites**: Light/dark mode (follows system preference) and sidebar favorites pinning
 - **Offline PWA**: Installable via `/sw.js` with strict `connect-src 'none'` CSP in production builds
