@@ -59,6 +59,9 @@ export interface Messages {
   themeLight: string;
   themeDark: string;
   langLabel: string;
+  settingsLabel: string;
+  settingsTitle: string;
+  settingsPrivacyNote: string;
   noTools: string;
   dropTitle: string;
   dropHint: string;
@@ -158,6 +161,9 @@ const ZH_HANT: Messages = {
   themeLight: '淺色模式',
   themeDark: '深色模式',
   langLabel: '顯示語言',
+  settingsLabel: '偏好設定',
+  settingsTitle: '偏好設定',
+  settingsPrivacyNote: '所有偏好設定僅儲存於您的本機瀏覽器，絕不會傳送至任何伺服器。',
   noTools: '尚無可用工具',
   dropTitle: '拖放圖片至此、點擊選擇，或按 Ctrl+V 貼上',
   dropHint: '支援 PNG / JPEG / WebP，100% 本地處理不上傳',
@@ -257,6 +263,9 @@ const EN: Messages = {
   themeLight: 'Light',
   themeDark: 'Dark',
   langLabel: 'Language',
+  settingsLabel: 'Settings',
+  settingsTitle: 'Preferences',
+  settingsPrivacyNote: 'Preferences are stored only in your local browser and never leave your device.',
   noTools: 'No tools available',
   dropTitle: 'Drop images here, click to browse, or press Ctrl+V',
   dropHint: 'Supports PNG / JPEG / WebP — 100% local processing',

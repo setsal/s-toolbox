@@ -15,6 +15,7 @@ import {
 } from './core/storage';
 import { Home } from './shell/Home';
 import { Layout } from './shell/Layout';
+import { SettingsModal } from './shell/SettingsModal';
 
 // Register built-in tools
 import './tools/watermark';
@@ -27,6 +28,7 @@ export function App() {
   const [activeToolId, setActiveToolId] = useState<string>('home');
   const [themePref, setThemePref] = useState<ThemePreference>(() => loadThemePreference());
   const [locale, setLocale] = useState<Locale>(() => loadLocale());
+  const [settingsOpen, setSettingsOpen] = useState(false);
 
   useEffect(() => {
     applyThemePreference(themePref);
@@ -38,40 +40,39 @@ export function App() {
     saveLocale(locale);
   }, [locale]);
 
-  const cycleTheme = () => {
-    setThemePref((prev) => {
-      const idx = THEME_CYCLE.indexOf(prev);
-      return THEME_CYCLE[(idx + 1) % THEME_CYCLE.length];
-    });
-  };
-
-  const toggleLocale = () => {
-    setLocale((prev) => (prev === 'zh-Hant' ? 'en' : 'zh-Hant'));
-  };
-
   const messages = MESSAGES[locale];
   const activeTool =
     activeToolId === 'home' ? undefined : tools.find((t) => t.id === activeToolId);
   const ActiveComponent = activeTool?.component;
 
   return (
-    <Layout
-      tools={tools}
-      activeToolId={activeToolId}
-      onSelectTool={setActiveToolId}
-      themePref={themePref}
-      onCycleTheme={cycleTheme}
-      locale={locale}
-      onToggleLocale={toggleLocale}
-      messages={messages}
-    >
-      {activeToolId === 'home' ? (
-        <Home tools={tools} messages={messages} onSelectTool={setActiveToolId} />
-      ) : ActiveComponent ? (
-        <ActiveComponent messages={messages} />
-      ) : (
-        <div>{messages.noTools}</div>
+    <>
+      <Layout
+        tools={tools}
+        activeToolId={activeToolId}
+        onSelectTool={setActiveToolId}
+        onOpenSettings={() => setSettingsOpen(true)}
+        messages={messages}
+      >
+        {activeToolId === 'home' ? (
+          <Home tools={tools} messages={messages} onSelectTool={setActiveToolId} />
+        ) : ActiveComponent ? (
+          <ActiveComponent messages={messages} />
+        ) : (
+          <div>{messages.noTools}</div>
+        )}
+      </Layout>
+
+      {settingsOpen && (
+        <SettingsModal
+          locale={locale}
+          onChangeLocale={setLocale}
+          themePref={themePref}
+          onChangeTheme={setThemePref}
+          messages={messages}
+          onClose={() => setSettingsOpen(false)}
+        />
       )}
-    </Layout>
+    </>
   );
 }

@@ -1,17 +1,13 @@
 import type { ComponentChildren } from 'preact';
-import type { Locale, Messages } from '../core/i18n';
+import type { Messages } from '../core/i18n';
 import type { ToolboxPlugin } from '../core/registry';
-import type { ThemePreference } from '../core/storage';
-import { HomeIcon, ShieldIcon, ToolboxIcon } from './Icons';
+import { HomeIcon, SettingsIcon, ShieldIcon, ToolboxIcon } from './Icons';
 
 interface LayoutProps {
   tools: readonly ToolboxPlugin[];
   activeToolId: string;
   onSelectTool: (id: string) => void;
-  themePref: ThemePreference;
-  onCycleTheme: () => void;
-  locale: Locale;
-  onToggleLocale: () => void;
+  onOpenSettings: () => void;
   messages: Messages;
   children: ComponentChildren;
 }
@@ -20,20 +16,11 @@ export function Layout({
   tools,
   activeToolId,
   onSelectTool,
-  themePref,
-  onCycleTheme,
-  locale,
-  onToggleLocale,
+  onOpenSettings,
   messages,
   children,
 }: LayoutProps) {
   const activeTool = tools.find((t) => t.id === activeToolId);
-
-  const themeLabels: Record<ThemePreference, string> = {
-    system: messages.themeSystem,
-    light: messages.themeLight,
-    dark: messages.themeDark,
-  };
 
   return (
     <div class="app-shell">
@@ -88,21 +75,13 @@ export function Layout({
           </div>
           <button
             type="button"
-            class="theme-btn"
-            onClick={onToggleLocale}
-            title={messages.langLabel}
+            class="btn btn-sm"
+            style={{ width: '100%', justifyContent: 'center' }}
+            onClick={onOpenSettings}
+            title={messages.settingsLabel}
           >
-            <span>{messages.langLabel}</span>
-            <strong>{locale === 'zh-Hant' ? '中文' : 'EN'}</strong>
-          </button>
-          <button
-            type="button"
-            class="theme-btn"
-            onClick={onCycleTheme}
-            title={messages.themeLabel}
-          >
-            <span>{messages.themeLabel}</span>
-            <strong>{themeLabels[themePref]}</strong>
+            <SettingsIcon size={15} />
+            <span>{messages.settingsLabel}</span>
           </button>
         </div>
       </aside>
