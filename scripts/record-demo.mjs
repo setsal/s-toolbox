@@ -10,6 +10,15 @@ const PUBLIC_DIR = path.join(ROOT, 'public');
 const PORT = 4173;
 const BASE_URL = `http://127.0.0.1:${PORT}`;
 
+const PAUSE = {
+  LANDING: 1100,
+  TOOL_OPEN: 950,
+  QUICK: 850,
+  STEP: 1150,
+  READ: 1400,
+  END: 1800,
+};
+
 async function waitForServer(url, timeoutMs = 15000) {
   const start = Date.now();
   while (Date.now() - start < timeoutMs) {
@@ -98,39 +107,39 @@ async function recordWatermarkDemo(browser, tmpDir) {
 
   const page = await context.newPage();
   await page.goto(BASE_URL, { waitUntil: 'networkidle' });
-  await page.waitForTimeout(600);
+  await page.waitForTimeout(PAUSE.LANDING);
 
   await page.locator('.home-tool-card button.btn-primary').nth(0).click();
-  await page.waitForTimeout(500);
+  await page.waitForTimeout(PAUSE.TOOL_OPEN);
 
   await page.locator('input[type="file"]').first().setInputFiles(samplePng);
   await page.waitForSelector('canvas.wm-preview-canvas');
-  await page.waitForTimeout(600);
+  await page.waitForTimeout(PAUSE.READ);
 
   const textInput = page.locator('#wm-text-input');
   await textInput.fill('© S-Toolbox 2026');
-  await page.waitForTimeout(500);
+  await page.waitForTimeout(PAUSE.STEP);
 
   await page.locator('.segmented.cols-3 button').nth(1).click();
-  await page.waitForTimeout(350);
+  await page.waitForTimeout(PAUSE.QUICK);
 
   const canvas = page.locator('canvas.wm-preview-canvas');
   const box = await canvas.boundingBox();
   if (box) {
     await page.mouse.move(box.x + box.width * 0.5, box.y + box.height * 0.5);
     await page.mouse.down();
-    await page.mouse.move(box.x + box.width * 0.28, box.y + box.height * 0.72, { steps: 14 });
+    await page.mouse.move(box.x + box.width * 0.28, box.y + box.height * 0.72, { steps: 24 });
     await page.mouse.up();
-    await page.waitForTimeout(550);
+    await page.waitForTimeout(PAUSE.STEP);
   }
 
   await page.locator('.segmented.cols-3 button').nth(2).click();
-  await page.waitForTimeout(650);
+  await page.waitForTimeout(PAUSE.READ);
 
   await page.locator('.segmented.cols-3 button').nth(0).click();
-  await page.waitForTimeout(450);
+  await page.waitForTimeout(PAUSE.QUICK);
   await page.locator('.wm-stage button', { hasText: /複製到剪貼簿|Copy/ }).click();
-  await page.waitForTimeout(900);
+  await page.waitForTimeout(PAUSE.END);
 
   const video = page.video();
   await context.close();
@@ -156,30 +165,30 @@ async function recordCompressDemo(browser, tmpDir) {
 
   const page = await context.newPage();
   await page.goto(BASE_URL, { waitUntil: 'networkidle' });
-  await page.waitForTimeout(600);
+  await page.waitForTimeout(PAUSE.LANDING);
 
   // Open Compress & Resize tool (2nd card on Home)
   await page.locator('.home-tool-card button.btn-primary').nth(1).click();
-  await page.waitForTimeout(500);
+  await page.waitForTimeout(PAUSE.TOOL_OPEN);
 
   // Upload large 2400x1500 photo
   await page.locator('input[type="file"]').first().setInputFiles(samplePng);
   await page.waitForSelector('.cmp-row');
-  await page.waitForTimeout(900);
+  await page.waitForTimeout(PAUSE.READ);
 
   // Change max edge from 1920 to 1280 px
   await page.locator('#cmp-max-edge').selectOption('1280');
-  await page.waitForTimeout(850);
+  await page.waitForTimeout(PAUSE.READ);
 
   // Switch format to JPEG then back to WebP
   await page.locator('#cmp-format').selectOption('image/jpeg');
-  await page.waitForTimeout(700);
+  await page.waitForTimeout(PAUSE.STEP);
   await page.locator('#cmp-format').selectOption('image/webp');
-  await page.waitForTimeout(700);
+  await page.waitForTimeout(PAUSE.STEP);
 
   // Click Download on the row
   await page.locator('.cmp-actions button.btn-primary').first().click();
-  await page.waitForTimeout(900);
+  await page.waitForTimeout(PAUSE.END);
 
   const video = page.video();
   await context.close();
@@ -223,30 +232,30 @@ async function recordPdfMergeDemo(browser, tmpDir) {
 
   const page = await context.newPage();
   await page.goto(BASE_URL, { waitUntil: 'networkidle' });
-  await page.waitForTimeout(600);
+  await page.waitForTimeout(PAUSE.LANDING);
 
   // Open Merge PDF tool (3rd card on Home)
   await page.locator('.home-tool-card button.btn-primary').nth(2).click();
-  await page.waitForTimeout(500);
+  await page.waitForTimeout(PAUSE.TOOL_OPEN);
 
   // Upload two sample PDFs
   await page.locator('input[type="file"]').first().setInputFiles([pdf1, pdf2]);
   await page.waitForSelector('.cmp-row');
-  await page.waitForTimeout(900);
+  await page.waitForTimeout(PAUSE.READ);
 
   // Move second file up to demonstrate reordering
   await page.locator('.cmp-row').nth(1).locator('button').first().click();
-  await page.waitForTimeout(750);
+  await page.waitForTimeout(PAUSE.STEP);
 
   // Customize output filename
   const nameInput = page.locator('#pdf-output-name');
   await nameInput.fill('merged-report.pdf');
-  await page.waitForTimeout(550);
+  await page.waitForTimeout(PAUSE.STEP);
 
   // Click Merge & Download
   await page.locator('.cmp-controls button.btn-primary').click();
   await page.waitForSelector('.status-pill.success');
-  await page.waitForTimeout(1000);
+  await page.waitForTimeout(PAUSE.END);
 
   const video = page.video();
   await context.close();
@@ -271,17 +280,17 @@ async function recordTwTransferDemo(browser, tmpDir) {
 
   const page = await context.newPage();
   await page.goto(BASE_URL, { waitUntil: 'networkidle' });
-  await page.waitForTimeout(600);
+  await page.waitForTimeout(PAUSE.LANDING);
 
   // Open TW Transfer tool (4th card on Home)
   await page.locator('.home-tool-card button.btn-primary').nth(3).click();
-  await page.waitForTimeout(550);
+  await page.waitForTimeout(PAUSE.TOOL_OPEN);
 
   // Fill card title & note
   const metaInputs = page.locator('.twt-meta-card input');
   await metaInputs.nth(0).fill('王小明的收款帳號');
   await metaInputs.nth(1).fill('轉帳後請告知末五碼');
-  await page.waitForTimeout(450);
+  await page.waitForTimeout(PAUSE.STEP);
 
   // Add first account (822 - fake account)
   await page.locator('.twt-toolbar-actions button.btn-primary').click();
@@ -290,9 +299,9 @@ async function recordTwTransferDemo(browser, tmpDir) {
   const formInputs = page.locator('.twt-form-grid input[type="text"]');
   await formInputs.nth(0).fill('00001234567890');
   await formInputs.nth(1).fill('常用收款');
-  await page.waitForTimeout(650);
+  await page.waitForTimeout(PAUSE.STEP);
   await page.locator('.twt-form-actions button[type="submit"]').click();
-  await page.waitForTimeout(500);
+  await page.waitForTimeout(PAUSE.STEP);
 
   // Add second account (808 - fake account)
   await page.locator('.twt-toolbar-actions button.btn-primary').click();
@@ -301,18 +310,18 @@ async function recordTwTransferDemo(browser, tmpDir) {
   const formInputs2 = page.locator('.twt-form-grid input[type="text"]');
   await formInputs2.nth(0).fill('00009876543210');
   await formInputs2.nth(1).fill('分帳專用');
-  await page.waitForTimeout(650);
+  await page.waitForTimeout(PAUSE.STEP);
   await page.locator('.twt-form-actions button[type="submit"]').click();
-  await page.waitForTimeout(650);
+  await page.waitForTimeout(PAUSE.READ);
 
   // Preview shared card view
   await page.locator('.twt-share-bar button').nth(2).click();
   await page.waitForSelector('.twt-shared-topbar');
-  await page.waitForTimeout(750);
+  await page.waitForTimeout(PAUSE.READ);
 
   // Click Copy Account on first shared card
   await page.locator('.twt-card .twt-copy-row button').nth(1).click();
-  await page.waitForTimeout(900);
+  await page.waitForTimeout(PAUSE.END);
 
   const video = page.video();
   await context.close();
