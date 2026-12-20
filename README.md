@@ -1,36 +1,41 @@
 # S-Toolbox
 
-A small, privacy-first personal utility box that runs completely in your browser.
+A minimal, privacy-first, offline-ready personal utility web app built with **Preact**, **TypeScript**, and **Vite**. Everything runs 100% client-side in browser memory—zero uploads, zero telemetry, and production builds enforce `connect-src 'none'`.
 
-![Custom Watermark Demo](./public/demo-watermark.gif)
+## Built-in Tools
 
-## Why S-Toolbox?
+- **Custom Watermark** (`watermark`) — Crop images in-browser, apply text or logo watermarks (9-point snap, drag, tiling), resize, strip EXIF metadata, manage local JSON presets, copy to clipboard, or batch export `.zip`.
+- **Compress & Resize** (`compress`) — Downscale photos (`2048px` / `1920px` / `1600px` / `1280px`), adjust WebP/JPEG/PNG quality, strip EXIF metadata, and download individually or as a `.zip`.
+- **Merge PDF** (`pdf-merge`) — Losslessly combine multiple PDFs locally using `pdf-lib`, reorder files, and download directly.
+- **TW Transfer** (`tw-transfer`) — Manage Taiwan bank accounts and TWQR codes locally (`qrcode` / `jsqr`), import TWQR screenshots, export PNG transfer cards, or generate compressed share links.
 
-Most quick online tools ask you to upload files to someone else's server, clutter the screen with ads, or track what you do. **S-Toolbox** takes the opposite approach:
+*(Bilingual `zh-Hant` / `en` UI, light/dark themes, pinned favorites, and installable offline PWA via `/sw.js`.)*
 
-- **Zero uploads**: Everything runs locally in your browser memory. Your images never leave your device.
-- **Privacy by design**: Production builds enforce a strict `connect-src 'none'` Content Security Policy, and exported images automatically strip EXIF metadata (location, camera info, timestamps).
-- **Tiny & offline-ready**: Built with Preact and TypeScript (~26 KB gzipped), installable as an offline PWA on desktop and mobile.
-
-## What's Inside
-
-- **Custom Watermark**: Drop, pick, or paste (`Ctrl+V`) images, crop right in the browser, and add custom text or logo watermarks. Supports 9-point snapping, freehand dragging on the preview, full-canvas tiling, max-edge resizing, local presets with JSON backup/restore, one-click clipboard copy, and batch `.zip` export.
-- **Compress & Resize**: Quickly downscale large phone photos (`2048px` / `1920px` / `1600px` / `1280px`), pick WebP/JPEG/PNG quality, compare before-and-after file sizes, and download individually or as a batch `.zip`.
-
-![Compress & Resize Demo](./public/demo-compress.gif)
-
-- **Mobile-Friendly & Customizable**: Touch-safe slider steppers, mobile navigation drawer, English / Traditional Chinese (`zh-Hant`) switching, and light/dark themes that follow your system preference.
-
-## Getting Started
+## Development
 
 ```bash
 npm install
-npm run dev      # Start local dev server
-npm run build    # Type-check and build to dist/
+npm run dev          # Start Vite dev server
+npm run build        # Type-check (tsc -b) and build production bundle to dist/
+npm run preview      # Preview production build locally
+npm run demo:record  # Build and re-record demo GIFs in public/ via Playwright (requires ffmpeg + Edge/Chrome)
 ```
 
-To re-record both demo GIFs automatically (requires `ffmpeg` and Edge/Chrome):
+## Project Structure
 
-```bash
-npm run demo:record
+```text
+src/
+├── App.tsx           # Hash routing (#/<tool-id>), favorites, theme, locale, tool imports
+├── main.tsx          # App mount & production service worker registration
+├── core/             # Tool registry, i18n (zh-Hant / en), localStorage helpers, image/zip utils
+├── shell/            # Shared UI (Layout, Home, DropZone, CropModal, SettingsModal, Icons)
+├── styles/theme.css  # Design tokens & light/dark theme variables
+└── tools/<tool-id>/  # Self-contained tool modules
 ```
+
+## Adding a Tool
+
+1. Create `src/tools/<tool-id>/<ToolName>Tool.tsx` and `src/tools/<tool-id>/index.ts` calling `registerTool(...)` from `src/core/registry.ts`.
+2. Add any new icon to `src/shell/Icons.tsx` and bilingual strings to `src/core/i18n.ts` (or tool-local strings).
+3. Import the tool in `src/App.tsx` (`import './tools/<tool-id>';`).
+4. Run `npm run build` to verify TypeScript and strict CSP (`strictBuildCsp()` in `vite.config.ts`) compatibility.
