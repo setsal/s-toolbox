@@ -1,0 +1,17 @@
+{
+  "name": "S-Toolbox — 個人極簡安全工具箱",
+  "short_name": "S-Toolbox",
+  "description": "100% 本地運算、零上傳、極簡安全的個人工具箱",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

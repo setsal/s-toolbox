@@ -1,0 +1,789 @@
+import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
+import type { Messages } from '../../core/i18n';
+import {
+  canvasToBlob,
+  copyCanvasToClipboard,
+  downloadBlob,
+  getExtensionForFormat,
+  loadImageFromFile,
+  stripFileExtension,
+  type ExportFormat,
+} from '../../core/image-pipeline';
+import { loadLocalJson, saveLocalJson } from '../../core/storage';
+import { createZipBlob } from '../../core/zip';
+import { DropZone } from '../../shell/DropZone';
+import { CopyIcon, DownloadIcon } from '../../shell/Icons';
+import { renderWatermarkedCanvas } from './renderer';
+import {
+  DEFAULT_WATERMARK_CONFIG,
+  type AnchorPosition,
+  type WatermarkConfig,
+  type WatermarkPreset,
+} from './types';
+
+interface QueuedImage {
+  id: string;
+  name: string;
+  previewUrl: string;
+  img: HTMLImageElement;
+}
+
+const PRESETS_KEY = 'toolbox:watermark:presets';
+const LAST_CONFIG_KEY = 'toolbox:watermark:last-config';
+
+const ANCHORS: AnchorPosition[] = [
+  'top-left',
+  'top-center',
+  'top-right',
+  'middle-left',
+  'center',
+  'middle-right',
+  'bottom-left',
+  'bottom-center',
+  'bottom-right',
+];
+
+export function WatermarkTool({ messages }: { messages: Messages }) {
+  const [images, setImages] = useState<QueuedImage[]>([]);
+  const [activeId, setActiveId] = useState<string | null>(null);
+  const [config, setConfig] = useState<WatermarkConfig>(() => ({
+    ...DEFAULT_WATERMARK_CONFIG,
+    ...loadLocalJson<Partial<WatermarkConfig>>(LAST_CONFIG_KEY, {}),
+  }));
+  const [draggingWm, setDraggingWm] = useState(false);
+  const [presets, setPresets] = useState<WatermarkPreset[]>(() =>
+    loadLocalJson<WatermarkPreset[]>(PRESETS_KEY, [])
+  );
+  const [presetName, setPresetName] = useState('');
+  const [logoImg, setLogoImg] = useState<HTMLImageElement | null>(null);
+  const [statusMsg, setStatusMsg] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const addInputRef = useRef<HTMLInputElement>(null);
+  const logoInputRef = useRef<HTMLInputElement>(null);
+  const presetImportRef = useRef<HTMLInputElement>(null);
+
+  const activeImage = images.find((item) => item.id === activeId) ?? images[0] ?? null;
+
+  useEffect(() => {
+    saveLocalJson(LAST_CONFIG_KEY, config);
+  }, [config]);
+
+  useEffect(() => {
+    if (!config.logoDataUrl) {
+      setLogoImg(null);
+      return;
+    }
+    const img = new Image();
+    img.onload = () => setLogoImg(img);
+    img.src = config.logoDataUrl;
+  }, [config.logoDataUrl]);
+
+  useEffect(() => {
+    if (!activeImage || !canvasRef.current) return;
+    renderWatermarkedCanvas(activeImage.img, config, logoImg, canvasRef.current);
+  }, [activeImage, config, logoImg]);
+
+  const showStatus = useCallback((msg: string) => {
+    setStatusMsg(msg);
+    setTimeout(() => {
+      setStatusMsg((prev) => (prev === msg ? null : prev));
+    }, 2600);
+  }, []);
+
+  const handleFiles = useCallback(async (files: File[]) => {
+    const loaded: QueuedImage[] = [];
+    for (const file of files) {
+      try {
+        const img = await loadImageFromFile(file);
+        loaded.push({
+          id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+          name: file.name || 'clipboard-image.png',
+          previewUrl: URL.createObjectURL(file),
+          img,
+        });
+      } catch {
+        // skip unreadable files
+      }
+    }
+    if (loaded.length === 0) return;
+    setImages((prev) => [...prev, ...loaded]);
+    setActiveId((prev) => prev ?? loaded[0].id);
+  }, []);
+
+  const removeImage = (id: string) => {
+    setImages((prev) => {
+      const target = prev.find((i) => i.id === id);
+      if (target) URL.revokeObjectURL(target.previewUrl);
+      const next = prev.filter((i) => i.id !== id);
+      if (activeId === id) {
+        setActiveId(next[0]?.id ?? null);
+      }
+      return next;
+    });
+  };
+
+  const clearAllImages = () => {
+    images.forEach((i) => URL.revokeObjectURL(i.previewUrl));
+    setImages([]);
+    setActiveId(null);
+  };
+
+  const updateConfig = <K extends keyof WatermarkConfig>(key: K, value: WatermarkConfig[K]) => {
+    setConfig((prev) => ({ ...prev, [key]: value }));
+  };
+
+  const updateFreePositionFromPointer = (clientX: number, clientY: number) => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const rect = canvas.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return;
+    const nx = Math.min(1, Math.max(0, (clientX - rect.left) / rect.width));
+    const ny = Math.min(1, Math.max(0, (clientY - rect.top) / rect.height));
+    setConfig((prev) => ({
+      ...prev,
+      layout: 'free',
+      freeX: Math.round(nx * 1000) / 1000,
+      freeY: Math.round(ny * 1000) / 1000,
+    }));
+  };
+
+  const handleCanvasPointerDown = (e: PointerEvent) => {
+    if (config.layout === 'tile') return;
+    e.preventDefault();
+    (e.currentTarget as HTMLCanvasElement).setPointerCapture(e.pointerId);
+    setDraggingWm(true);
+    updateFreePositionFromPointer(e.clientX, e.clientY);
+  };
+
+  const handleCanvasPointerMove = (e: PointerEvent) => {
+    if (!draggingWm || config.layout === 'tile') return;
+    updateFreePositionFromPointer(e.clientX, e.clientY);
+  };
+
+  const handleCanvasPointerUp = (e: PointerEvent) => {
+    if (!draggingWm) return;
+    if ((e.currentTarget as HTMLCanvasElement).hasPointerCapture(e.pointerId)) {
+      (e.currentTarget as HTMLCanvasElement).releasePointerCapture(e.pointerId);
+    }
+    setDraggingWm(false);
+  };
+
+  const handleLogoUpload = (file: File) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === 'string') {
+        updateConfig('logoDataUrl', reader.result);
+        updateConfig('kind', 'image');
+      }
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handleSavePreset = () => {
+    const name = presetName.trim();
+    if (!name) return;
+    const next: WatermarkPreset[] = [
+      ...presets.filter((p) => p.name !== name),
+      { id: `${Date.now()}`, name, config },
+    ];
+    setPresets(next);
+    saveLocalJson(PRESETS_KEY, next);
+    setPresetName('');
+    showStatus(messages.presetSaved(name));
+  };
+
+  const handleDeletePreset = (id: string) => {
+    const next = presets.filter((p) => p.id !== id);
+    setPresets(next);
+    saveLocalJson(PRESETS_KEY, next);
+  };
+
+  const handleExportPresets = () => {
+    const payload = JSON.stringify(
+      { version: 1, presets },
+      null,
+      2
+    );
+    const blob = new Blob([payload], { type: 'application/json' });
+    downloadBlob(blob, 's-toolbox-watermark-presets.json');
+    showStatus(messages.presetExported);
+  };
+
+  const handleImportPresets = async (file: File) => {
+    try {
+      const text = await file.text();
+      const parsed = JSON.parse(text) as { presets?: unknown } | unknown[];
+      const rawList = Array.isArray(parsed)
+        ? parsed
+        : parsed && typeof parsed === 'object' && Array.isArray(parsed.presets)
+          ? parsed.presets
+          : null;
+
+      if (!rawList) {
+        showStatus(messages.presetImportError);
+        return;
+      }
+
+      const valid: WatermarkPreset[] = rawList
+        .filter(
+          (item): item is WatermarkPreset =>
+            Boolean(item) &&
+            typeof item === 'object' &&
+            typeof (item as WatermarkPreset).name === 'string' &&
+            Boolean((item as WatermarkPreset).config) &&
+            typeof (item as WatermarkPreset).config === 'object'
+        )
+        .map((item, idx) => ({
+          id: typeof item.id === 'string' ? item.id : `${Date.now()}-${idx}`,
+          name: item.name.trim() || `Preset ${idx + 1}`,
+          config: { ...DEFAULT_WATERMARK_CONFIG, ...item.config },
+        }));
+
+      if (valid.length === 0) {
+        showStatus(messages.presetImportError);
+        return;
+      }
+
+      const merged = [
+        ...presets.filter((existing) => !valid.some((v) => v.name === existing.name)),
+        ...valid,
+      ];
+      setPresets(merged);
+      saveLocalJson(PRESETS_KEY, merged);
+      showStatus(messages.presetImported(valid.length));
+    } catch {
+      showStatus(messages.presetImportError);
+    }
+  };
+
+  const handleCopyClipboard = async () => {
+    if (!canvasRef.current) return;
+    try {
+      setBusy(true);
+      await copyCanvasToClipboard(canvasRef.current);
+      showStatus(messages.copiedMsg);
+    } catch (err) {
+      showStatus(err instanceof Error ? err.message : messages.copyFailedMsg);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleDownloadCurrent = async () => {
+    if (!activeImage || !canvasRef.current) return;
+    try {
+      setBusy(true);
+      const blob = await canvasToBlob(canvasRef.current, config.exportFormat, config.exportQuality);
+      const ext = getExtensionForFormat(config.exportFormat);
+      const base = stripFileExtension(activeImage.name);
+      downloadBlob(blob, `${base}-watermarked.${ext}`);
+      showStatus(messages.downloadedMsg);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleBatchDownload = async () => {
+    if (images.length < 2) return;
+    try {
+      setBusy(true);
+      const ext = getExtensionForFormat(config.exportFormat);
+      const entries = [];
+      for (const item of images) {
+        const offscreen = renderWatermarkedCanvas(item.img, config, logoImg);
+        const blob = await canvasToBlob(offscreen, config.exportFormat, config.exportQuality);
+        const data = new Uint8Array(await blob.arrayBuffer());
+        entries.push({
+          name: `${stripFileExtension(item.name)}-watermarked.${ext}`,
+          data,
+        });
+      }
+      const zipBlob = createZipBlob(entries);
+      downloadBlob(zipBlob, `s-toolbox-watermarked-${images.length}.zip`);
+      showStatus(messages.batchDownloadedMsg(images.length));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  if (images.length === 0) {
+    return (
+      <div style={{ maxWidth: '720px', margin: '32px auto' }}>
+        <DropZone
+          onFiles={handleFiles}
+          title={messages.dropTitle}
+          hint={messages.dropHint}
+        />
+      </div>
+    );
+  }
+
+  return (
+    <div class="wm-layout">
+      <div class="card wm-controls">
+        {/* Local Presets */}
+        <div class="field">
+          <span class="field-label">{messages.presetsTitle}</span>
+          {presets.length > 0 && (
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
+              {presets.map((p) => (
+                <div
+                  key={p.id}
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '4px',
+                    background: 'var(--bg-muted)',
+                    borderRadius: '6px',
+                    padding: '3px 7px',
+                    fontSize: '12px',
+                  }}
+                >
+                  <button
+                    type="button"
+                    style={{ border: 'none', background: 'transparent', padding: 0 }}
+                    onClick={() => {
+                      setConfig(p.config);
+                      showStatus(messages.presetApplied(p.name));
+                    }}
+                  >
+                    {p.name}
+                  </button>
+                  <button
+                    type="button"
+                    style={{
+                      border: 'none',
+                      background: 'transparent',
+                      padding: '0 2px',
+                      color: 'var(--text-muted)',
+                    }}
+                    onClick={() => handleDeletePreset(p.id)}
+                    title={messages.presetDeleteTitle}
+                  >
+                    ×
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
+          <div style={{ display: 'flex', gap: '6px' }}>
+            <input
+              type="text"
+              class="input"
+              placeholder={messages.presetPlaceholder}
+              value={presetName}
+              onInput={(e) => setPresetName(e.currentTarget.value)}
+            />
+            <button type="button" class="btn btn-sm" onClick={handleSavePreset}>
+              {messages.presetSave}
+            </button>
+          </div>
+          <div style={{ display: 'flex', gap: '6px' }}>
+            <input
+              ref={presetImportRef}
+              type="file"
+              accept="application/json,.json"
+              hidden
+              onChange={(e) => {
+                const file = e.currentTarget.files?.[0];
+                if (file) handleImportPresets(file);
+                e.currentTarget.value = '';
+              }}
+            />
+            <button
+              type="button"
+              class="btn btn-sm"
+              style={{ flex: 1 }}
+              disabled={presets.length === 0}
+              onClick={handleExportPresets}
+            >
+              {messages.presetExport}
+            </button>
+            <button
+              type="button"
+              class="btn btn-sm"
+              style={{ flex: 1 }}
+              onClick={() => presetImportRef.current?.click()}
+            >
+              {messages.presetImport}
+            </button>
+          </div>
+        </div>
+
+        {/* Watermark Type */}
+        <div class="field">
+          <span class="field-label">{messages.wmTypeLabel}</span>
+          <div class="segmented">
+            <button
+              type="button"
+              class={config.kind === 'text' ? 'active' : ''}
+              onClick={() => updateConfig('kind', 'text')}
+            >
+              {messages.wmTypeText}
+            </button>
+            <button
+              type="button"
+              class={config.kind === 'image' ? 'active' : ''}
+              onClick={() => updateConfig('kind', 'image')}
+            >
+              {messages.wmTypeImage}
+            </button>
+          </div>
+        </div>
+
+        {config.kind === 'text' ? (
+          <>
+            <div class="field">
+              <span class="field-label">{messages.wmTextLabel}</span>
+              <input
+                type="text"
+                class="input"
+                value={config.text}
+                onInput={(e) => updateConfig('text', e.currentTarget.value)}
+              />
+            </div>
+
+            <div class="field-row">
+              <div class="field" style={{ flex: 1 }}>
+                <span class="field-label">{messages.wmColorLabel}</span>
+                <input
+                  type="color"
+                  value={config.color}
+                  onInput={(e) => updateConfig('color', e.currentTarget.value)}
+                  style={{ width: '100%', height: '32px', border: 'none', background: 'transparent' }}
+                />
+              </div>
+              <label style={{ display: 'flex', alignItems: 'center', gap: '6px', marginTop: '18px', fontSize: '12px' }}>
+                <input
+                  type="checkbox"
+                  checked={config.shadow}
+                  onChange={(e) => updateConfig('shadow', e.currentTarget.checked)}
+                />
+                {messages.wmShadowLabel}
+              </label>
+            </div>
+
+            <div class="field">
+              <div class="field-row">
+                <span class="field-label">{messages.wmFontSizeLabel}</span>
+                <span style={{ fontSize: '12px' }}>{config.fontSizePct}%</span>
+              </div>
+              <input
+                type="range"
+                min="1.5"
+                max="16"
+                step="0.5"
+                value={config.fontSizePct}
+                onInput={(e) => updateConfig('fontSizePct', parseFloat(e.currentTarget.value))}
+              />
+            </div>
+          </>
+        ) : (
+          <>
+            <div class="field">
+              <span class="field-label">{messages.wmLogoLabel}</span>
+              <input
+                ref={logoInputRef}
+                type="file"
+                accept="image/png,image/svg+xml,image/webp"
+                hidden
+                onChange={(e) => {
+                  const file = e.currentTarget.files?.[0];
+                  if (file) handleLogoUpload(file);
+                  e.currentTarget.value = '';
+                }}
+              />
+              <button
+                type="button"
+                class="btn btn-sm"
+                onClick={() => logoInputRef.current?.click()}
+              >
+                {config.logoDataUrl ? messages.wmLogoReplace : messages.wmLogoSelect}
+              </button>
+            </div>
+            <div class="field">
+              <div class="field-row">
+                <span class="field-label">{messages.wmLogoScaleLabel}</span>
+                <span style={{ fontSize: '12px' }}>{config.logoScalePct}%</span>
+              </div>
+              <input
+                type="range"
+                min="5"
+                max="60"
+                step="1"
+                value={config.logoScalePct}
+                onInput={(e) => updateConfig('logoScalePct', parseFloat(e.currentTarget.value))}
+              />
+            </div>
+          </>
+        )}
+
+        {/* Shared Appearance */}
+        <div class="field">
+          <div class="field-row">
+            <span class="field-label">{messages.wmOpacityLabel}</span>
+            <span style={{ fontSize: '12px' }}>{Math.round(config.opacity * 100)}%</span>
+          </div>
+          <input
+            type="range"
+            min="0.05"
+            max="1"
+            step="0.05"
+            value={config.opacity}
+            onInput={(e) => updateConfig('opacity', parseFloat(e.currentTarget.value))}
+          />
+        </div>
+
+        <div class="field">
+          <div class="field-row">
+            <span class="field-label">{messages.wmRotationLabel}</span>
+            <span style={{ fontSize: '12px' }}>{config.rotation}°</span>
+          </div>
+          <input
+            type="range"
+            min="-180"
+            max="180"
+            step="5"
+            value={config.rotation}
+            onInput={(e) => updateConfig('rotation', parseInt(e.currentTarget.value, 10))}
+          />
+        </div>
+
+        {/* Layout Mode */}
+        <div class="field">
+          <span class="field-label">{messages.wmLayoutLabel}</span>
+          <div class="segmented cols-3">
+            <button
+              type="button"
+              class={config.layout === 'anchor' ? 'active' : ''}
+              onClick={() => updateConfig('layout', 'anchor')}
+            >
+              {messages.wmLayoutAnchor}
+            </button>
+            <button
+              type="button"
+              class={config.layout === 'free' ? 'active' : ''}
+              onClick={() => updateConfig('layout', 'free')}
+            >
+              {messages.wmLayoutFree}
+            </button>
+            <button
+              type="button"
+              class={config.layout === 'tile' ? 'active' : ''}
+              onClick={() => updateConfig('layout', 'tile')}
+            >
+              {messages.wmLayoutTile}
+            </button>
+          </div>
+        </div>
+
+        {config.layout === 'anchor' && (
+          <div class="field-row" style={{ alignItems: 'flex-start' }}>
+            <div class="field">
+              <span class="field-label">{messages.wmAnchorLabel}</span>
+              <div class="anchor-grid">
+                {ANCHORS.map((pos) => (
+                  <button
+                    key={pos}
+                    type="button"
+                    class={`anchor-cell ${config.anchor === pos ? 'active' : ''}`}
+                    onClick={() => updateConfig('anchor', pos)}
+                    aria-label={pos}
+                  >
+                    •
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div class="field" style={{ flex: 1 }}>
+              <div class="field-row">
+                <span class="field-label">{messages.wmMarginLabel}</span>
+                <span style={{ fontSize: '12px' }}>{config.marginPct}%</span>
+              </div>
+              <input
+                type="range"
+                min="0"
+                max="15"
+                step="1"
+                value={config.marginPct}
+                onInput={(e) => updateConfig('marginPct', parseInt(e.currentTarget.value, 10))}
+              />
+            </div>
+          </div>
+        )}
+
+        {config.layout === 'free' && (
+          <div class="field" style={{ gap: '8px' }}>
+            <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
+              {messages.wmFreeHint}
+            </div>
+            <div class="field-row">
+              <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
+                X: {Math.round(config.freeX * 100)}% · Y: {Math.round(config.freeY * 100)}%
+              </span>
+              <button
+                type="button"
+                class="btn btn-sm"
+                onClick={() =>
+                  setConfig((prev) => ({ ...prev, freeX: 0.5, freeY: 0.5 }))
+                }
+              >
+                {messages.wmCenterBtn}
+              </button>
+            </div>
+          </div>
+        )}
+
+        {config.layout === 'tile' && (
+          <div class="field">
+            <div class="field-row">
+              <span class="field-label">{messages.wmTileSpacingLabel}</span>
+              <span style={{ fontSize: '12px' }}>{config.tileSpacingPct}%</span>
+            </div>
+            <input
+              type="range"
+              min="12"
+              max="75"
+              step="2"
+              value={config.tileSpacingPct}
+              onInput={(e) => updateConfig('tileSpacingPct', parseInt(e.currentTarget.value, 10))}
+            />
+          </div>
+        )}
+
+        {/* Export Settings */}
+        <div class="field-row">
+          <div class="field" style={{ flex: 1 }}>
+            <span class="field-label">{messages.wmExportFormatLabel}</span>
+            <select
+              class="select"
+              value={config.exportFormat}
+              onChange={(e) => updateConfig('exportFormat', e.currentTarget.value as ExportFormat)}
+            >
+              <option value="image/png">{messages.wmFormatPng}</option>
+              <option value="image/jpeg">JPEG</option>
+              <option value="image/webp">WebP</option>
+            </select>
+          </div>
+          {config.exportFormat !== 'image/png' && (
+            <div class="field" style={{ flex: 1 }}>
+              <div class="field-row">
+                <span class="field-label">{messages.wmQualityLabel}</span>
+                <span style={{ fontSize: '12px' }}>{Math.round(config.exportQuality * 100)}%</span>
+              </div>
+              <input
+                type="range"
+                min="0.5"
+                max="1"
+                step="0.02"
+                value={config.exportQuality}
+                onInput={(e) => updateConfig('exportQuality', parseFloat(e.currentTarget.value))}
+              />
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Right Stage */}
+      <div class="wm-stage">
+        <div class="card" style={{ padding: '10px 14px', display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <input
+              ref={addInputRef}
+              type="file"
+              accept="image/*"
+              multiple
+              hidden
+              onChange={(e) => {
+                const files = Array.from(e.currentTarget.files ?? []);
+                if (files.length > 0) handleFiles(files);
+                e.currentTarget.value = '';
+              }}
+            />
+            <button type="button" class="btn btn-sm" onClick={() => addInputRef.current?.click()}>
+              {messages.addImages}
+            </button>
+            <button type="button" class="btn btn-sm" onClick={clearAllImages}>
+              {messages.clearAll}
+            </button>
+            {statusMsg && (
+              <span style={{ fontSize: '12px', color: 'var(--success)', fontWeight: 500 }}>
+                {statusMsg}
+              </span>
+            )}
+          </div>
+
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <button
+              type="button"
+              class="btn"
+              disabled={busy}
+              onClick={handleCopyClipboard}
+            >
+              <CopyIcon size={15} />
+              {messages.copyClipboard}
+            </button>
+            <button
+              type="button"
+              class="btn btn-primary"
+              disabled={busy}
+              onClick={handleDownloadCurrent}
+            >
+              <DownloadIcon size={15} />
+              {messages.downloadImage}
+            </button>
+            {images.length > 1 && (
+              <button
+                type="button"
+                class="btn btn-primary"
+                disabled={busy}
+                onClick={handleBatchDownload}
+              >
+                <DownloadIcon size={15} />
+                {messages.batchDownload(images.length)}
+              </button>
+            )}
+          </div>
+        </div>
+
+        <div class="card wm-preview-wrap">
+          <canvas
+            ref={canvasRef}
+            class={`wm-preview-canvas ${config.layout !== 'tile' ? 'draggable' : ''} ${draggingWm ? 'dragging' : ''}`}
+            onPointerDown={handleCanvasPointerDown}
+            onPointerMove={handleCanvasPointerMove}
+            onPointerUp={handleCanvasPointerUp}
+            onPointerCancel={handleCanvasPointerUp}
+          />
+        </div>
+
+        {images.length > 1 && (
+          <div class="card thumb-strip">
+            {images.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                class={`thumb-item ${item.id === activeImage?.id ? 'active' : ''}`}
+                onClick={() => setActiveId(item.id)}
+                title={item.name}
+              >
+                <img src={item.previewUrl} alt={item.name} />
+                <span
+                  class="thumb-remove"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    removeImage(item.id);
+                  }}
+                >
+                  ×
+                </span>
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

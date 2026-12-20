@@ -1,0 +1,85 @@
+import { useEffect, useRef, useState } from 'preact/hooks';
+import { UploadIcon } from './Icons';
+
+interface DropZoneProps {
+  accept?: string;
+  multiple?: boolean;
+  onFiles: (files: File[]) => void;
+  title?: string;
+  hint?: string;
+}
+
+export function DropZone({
+  accept = 'image/*',
+  multiple = true,
+  onFiles,
+  title = '拖放圖片至此、點擊選擇，或按 Ctrl+V 貼上',
+  hint = '支援 PNG / JPEG / WebP，100% 本地處理不上傳',
+}: DropZoneProps) {
+  const [dragging, setDragging] = useState(false);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    const handlePaste = (e: ClipboardEvent) => {
+      const items = e.clipboardData?.items;
+      if (!items) return;
+      const files: File[] = [];
+      for (const item of items) {
+        if (item.kind === 'file' && item.type.startsWith('image/')) {
+          const file = item.getAsFile();
+          if (file) files.push(file);
+        }
+      }
+      if (files.length > 0) {
+        e.preventDefault();
+        onFiles(files);
+      }
+    };
+    window.addEventListener('paste', handlePaste);
+    return () => window.removeEventListener('paste', handlePaste);
+  }, [onFiles]);
+
+  const handleDrop = (e: DragEvent) => {
+    e.preventDefault();
+    setDragging(false);
+    const files = Array.from(e.dataTransfer?.files ?? []).filter((f) =>
+      f.type.startsWith('image/')
+    );
+    if (files.length > 0) onFiles(files);
+  };
+
+  return (
+    <div
+      class={`dropzone ${dragging ? 'dragging' : ''}`}
+      role="button"
+      tabIndex={0}
+      onClick={() => inputRef.current?.click()}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') inputRef.current?.click();
+      }}
+      onDragOver={(e) => {
+        e.preventDefault();
+        setDragging(true);
+      }}
+      onDragLeave={() => setDragging(false)}
+      onDrop={handleDrop}
+    >
+      <input
+        ref={inputRef}
+        type="file"
+        accept={accept}
+        multiple={multiple}
+        hidden
+        onChange={(e) => {
+          const target = e.currentTarget;
+          const files = Array.from(target.files ?? []);
+          if (files.length > 0) onFiles(files);
+          target.value = '';
+        }}
+      />
+      <UploadIcon size={30} />
+      <div style={{ fontWeight: 600 }}>{title}</div>
+      <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>{hint}</div>
+    </div>
+  );
+}
