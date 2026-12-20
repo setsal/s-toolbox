@@ -15,6 +15,7 @@ import { createZipBlob } from '../../core/zip';
 import { CropModal } from '../../shell/CropModal';
 import { DropZone } from '../../shell/DropZone';
 import { CopyIcon, CropIcon, DownloadIcon } from '../../shell/Icons';
+import { RangeControl } from '../../shell/RangeControl';
 import { renderWatermarkedCanvas } from './renderer';
 import {
   DEFAULT_WATERMARK_CONFIG,
@@ -61,6 +62,7 @@ export function WatermarkTool({ messages }: { messages: Messages }) {
   const [statusMsg, setStatusMsg] = useState<{ text: string; type: 'success' | 'error' } | null>(null);
   const [busy, setBusy] = useState(false);
   const [cropping, setCropping] = useState(false);
+  const [mobileTab, setMobileTab] = useState<'content' | 'layout' | 'export'>('content');
 
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const addInputRef = useRef<HTMLInputElement>(null);
@@ -330,8 +332,38 @@ export function WatermarkTool({ messages }: { messages: Messages }) {
   return (
     <div class="wm-layout">
       <div class="card wm-controls">
+        <div class="wm-mobile-tabs" role="tablist">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={mobileTab === 'content'}
+            class={mobileTab === 'content' ? 'active' : ''}
+            onClick={() => setMobileTab('content')}
+          >
+            {messages.wmTabContent}
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={mobileTab === 'layout'}
+            class={mobileTab === 'layout' ? 'active' : ''}
+            onClick={() => setMobileTab('layout')}
+          >
+            {messages.wmTabLayout}
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={mobileTab === 'export'}
+            class={mobileTab === 'export' ? 'active' : ''}
+            onClick={() => setMobileTab('export')}
+          >
+            {messages.wmTabExport}
+          </button>
+        </div>
+
         {/* 1. Local Presets */}
-        <div class="wm-section">
+        <div class="wm-section" data-mobile-hidden={mobileTab !== 'content'}>
           <div class="field">
             <label class="field-label" htmlFor="wm-preset-name">{messages.presetsTitle}</label>
             {presets.length > 0 && (
@@ -408,7 +440,7 @@ export function WatermarkTool({ messages }: { messages: Messages }) {
         </div>
 
         {/* 2. Watermark Content */}
-        <div class="wm-section">
+        <div class="wm-section" data-mobile-hidden={mobileTab !== 'content'}>
           <div class="field">
             <span class="field-label">{messages.wmTypeLabel}</span>
             <div class="segmented" role="group" aria-label={messages.wmTypeLabel}>
@@ -465,21 +497,16 @@ export function WatermarkTool({ messages }: { messages: Messages }) {
                 </label>
               </div>
 
-              <div class="field">
-                <div class="field-row">
-                  <label class="field-label" htmlFor="wm-fontsize-range">{messages.wmFontSizeLabel}</label>
-                  <span class="tabular-nums">{config.fontSizePct}%</span>
-                </div>
-                <input
-                  id="wm-fontsize-range"
-                  type="range"
-                  min="1.5"
-                  max="16"
-                  step="0.5"
-                  value={config.fontSizePct}
-                  onInput={(e) => updateConfig('fontSizePct', parseFloat(e.currentTarget.value))}
-                />
-              </div>
+              <RangeControl
+                id="wm-fontsize-range"
+                label={messages.wmFontSizeLabel}
+                valueText={`${config.fontSizePct}%`}
+                min={1.5}
+                max={16}
+                step={0.5}
+                value={config.fontSizePct}
+                onChange={(val) => updateConfig('fontSizePct', val)}
+              />
             </>
           ) : (
             <>
@@ -504,58 +531,43 @@ export function WatermarkTool({ messages }: { messages: Messages }) {
                   {config.logoDataUrl ? messages.wmLogoReplace : messages.wmLogoSelect}
                 </button>
               </div>
-              <div class="field">
-                <div class="field-row">
-                  <label class="field-label" htmlFor="wm-logoscale-range">{messages.wmLogoScaleLabel}</label>
-                  <span class="tabular-nums">{config.logoScalePct}%</span>
-                </div>
-                <input
-                  id="wm-logoscale-range"
-                  type="range"
-                  min="5"
-                  max="60"
-                  step="1"
-                  value={config.logoScalePct}
-                  onInput={(e) => updateConfig('logoScalePct', parseFloat(e.currentTarget.value))}
-                />
-              </div>
+              <RangeControl
+                id="wm-logoscale-range"
+                label={messages.wmLogoScaleLabel}
+                valueText={`${config.logoScalePct}%`}
+                min={5}
+                max={60}
+                step={1}
+                value={config.logoScalePct}
+                onChange={(val) => updateConfig('logoScalePct', val)}
+              />
             </>
           )}
         </div>
 
         {/* 3. Appearance & Layout */}
-        <div class="wm-section">
-          <div class="field">
-            <div class="field-row">
-              <label class="field-label" htmlFor="wm-opacity-range">{messages.wmOpacityLabel}</label>
-              <span class="tabular-nums">{Math.round(config.opacity * 100)}%</span>
-            </div>
-            <input
-              id="wm-opacity-range"
-              type="range"
-              min="0.05"
-              max="1"
-              step="0.05"
-              value={config.opacity}
-              onInput={(e) => updateConfig('opacity', parseFloat(e.currentTarget.value))}
-            />
-          </div>
+        <div class="wm-section" data-mobile-hidden={mobileTab !== 'layout'}>
+          <RangeControl
+            id="wm-opacity-range"
+            label={messages.wmOpacityLabel}
+            valueText={`${Math.round(config.opacity * 100)}%`}
+            min={0.05}
+            max={1}
+            step={0.05}
+            value={config.opacity}
+            onChange={(val) => updateConfig('opacity', val)}
+          />
 
-          <div class="field">
-            <div class="field-row">
-              <label class="field-label" htmlFor="wm-rotation-range">{messages.wmRotationLabel}</label>
-              <span class="tabular-nums">{config.rotation}°</span>
-            </div>
-            <input
-              id="wm-rotation-range"
-              type="range"
-              min="-180"
-              max="180"
-              step="5"
-              value={config.rotation}
-              onInput={(e) => updateConfig('rotation', parseInt(e.currentTarget.value, 10))}
-            />
-          </div>
+          <RangeControl
+            id="wm-rotation-range"
+            label={messages.wmRotationLabel}
+            valueText={`${config.rotation}°`}
+            min={-180}
+            max={180}
+            step={5}
+            value={config.rotation}
+            onChange={(val) => updateConfig('rotation', Math.round(val))}
+          />
 
           <div class="field">
             <span class="field-label">{messages.wmLayoutLabel}</span>
@@ -606,19 +618,16 @@ export function WatermarkTool({ messages }: { messages: Messages }) {
                   ))}
                 </div>
               </div>
-              <div class="field" style={{ flex: 1 }}>
-                <div class="field-row">
-                  <label class="field-label" htmlFor="wm-margin-range">{messages.wmMarginLabel}</label>
-                  <span class="tabular-nums">{config.marginPct}%</span>
-                </div>
-                <input
+              <div style={{ flex: 1 }}>
+                <RangeControl
                   id="wm-margin-range"
-                  type="range"
-                  min="0"
-                  max="15"
-                  step="1"
+                  label={messages.wmMarginLabel}
+                  valueText={`${config.marginPct}%`}
+                  min={0}
+                  max={15}
+                  step={1}
                   value={config.marginPct}
-                  onInput={(e) => updateConfig('marginPct', parseInt(e.currentTarget.value, 10))}
+                  onChange={(val) => updateConfig('marginPct', Math.round(val))}
                 />
               </div>
             </div>
@@ -647,26 +656,21 @@ export function WatermarkTool({ messages }: { messages: Messages }) {
           )}
 
           {config.layout === 'tile' && (
-            <div class="field">
-              <div class="field-row">
-                <label class="field-label" htmlFor="wm-tilespacing-range">{messages.wmTileSpacingLabel}</label>
-                <span class="tabular-nums">{config.tileSpacingPct}%</span>
-              </div>
-              <input
-                id="wm-tilespacing-range"
-                type="range"
-                min="12"
-                max="75"
-                step="2"
-                value={config.tileSpacingPct}
-                onInput={(e) => updateConfig('tileSpacingPct', parseInt(e.currentTarget.value, 10))}
-              />
-            </div>
+            <RangeControl
+              id="wm-tilespacing-range"
+              label={messages.wmTileSpacingLabel}
+              valueText={`${config.tileSpacingPct}%`}
+              min={12}
+              max={75}
+              step={2}
+              value={config.tileSpacingPct}
+              onChange={(val) => updateConfig('tileSpacingPct', Math.round(val))}
+            />
           )}
         </div>
 
         {/* 4. Export Settings */}
-        <div class="wm-section">
+        <div class="wm-section" data-mobile-hidden={mobileTab !== 'export'}>
           <div class="field">
             <label class="field-label" htmlFor="wm-max-edge">{messages.wmMaxEdgeLabel}</label>
             <select
@@ -697,19 +701,16 @@ export function WatermarkTool({ messages }: { messages: Messages }) {
               </select>
             </div>
             {config.exportFormat !== 'image/png' && (
-              <div class="field" style={{ flex: 1 }}>
-                <div class="field-row">
-                  <label class="field-label" htmlFor="wm-quality-range">{messages.wmQualityLabel}</label>
-                  <span class="tabular-nums">{Math.round(config.exportQuality * 100)}%</span>
-                </div>
-                <input
+              <div style={{ flex: 1 }}>
+                <RangeControl
                   id="wm-quality-range"
-                  type="range"
-                  min="0.5"
-                  max="1"
-                  step="0.02"
+                  label={messages.wmQualityLabel}
+                  valueText={`${Math.round(config.exportQuality * 100)}%`}
+                  min={0.5}
+                  max={1}
+                  step={0.02}
                   value={config.exportQuality}
-                  onInput={(e) => updateConfig('exportQuality', parseFloat(e.currentTarget.value))}
+                  onChange={(val) => updateConfig('exportQuality', val)}
                 />
               </div>
             )}

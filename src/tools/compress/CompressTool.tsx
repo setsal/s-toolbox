@@ -15,6 +15,7 @@ import {
 import { createZipBlob } from '../../core/zip';
 import { DropZone } from '../../shell/DropZone';
 import { CopyIcon, DownloadIcon } from '../../shell/Icons';
+import { RangeControl } from '../../shell/RangeControl';
 
 interface CompressItem {
   id: string;
@@ -203,21 +204,16 @@ export function CompressTool({ messages }: { messages: Messages }) {
         </div>
 
         {format !== 'image/png' && (
-          <div class="field">
-            <div class="field-row">
-              <label class="field-label" htmlFor="cmp-quality">{messages.wmQualityLabel}</label>
-              <span class="tabular-nums">{Math.round(quality * 100)}%</span>
-            </div>
-            <input
-              id="cmp-quality"
-              type="range"
-              min="0.5"
-              max="1"
-              step="0.02"
-              value={quality}
-              onInput={(e) => setQuality(parseFloat(e.currentTarget.value))}
-            />
-          </div>
+          <RangeControl
+            id="cmp-quality"
+            label={messages.wmQualityLabel}
+            valueText={`${Math.round(quality * 100)}%`}
+            min={0.5}
+            max={1}
+            step={0.02}
+            value={quality}
+            onChange={(val) => setQuality(val)}
+          />
         )}
       </div>
 

@@ -75,6 +75,9 @@ export interface Messages {
   presetSaved: (name: string) => string;
   presetApplied: (name: string) => string;
   presetDeleteTitle: string;
+  wmTabContent: string;
+  wmTabLayout: string;
+  wmTabExport: string;
   wmTypeLabel: string;
   wmTypeText: string;
   wmTypeImage: string;
@@ -171,6 +174,9 @@ const ZH_HANT: Messages = {
   presetSaved: (name) => `已儲存範本「${name}」`,
   presetApplied: (name) => `已套用「${name}」`,
   presetDeleteTitle: '刪除範本',
+  wmTabContent: '範本與內容',
+  wmTabLayout: '排版位置',
+  wmTabExport: '匯出設定',
   wmTypeLabel: '浮水印類型',
   wmTypeText: '文字浮水印',
   wmTypeImage: '圖片 / Logo',
@@ -267,6 +273,9 @@ const EN: Messages = {
   presetSaved: (name) => `Saved preset "${name}"`,
   presetApplied: (name) => `Applied "${name}"`,
   presetDeleteTitle: 'Delete preset',
+  wmTabContent: 'Content',
+  wmTabLayout: 'Layout',
+  wmTabExport: 'Export',
   wmTypeLabel: 'Watermark Type',
   wmTypeText: 'Text',
   wmTypeImage: 'Image / Logo',
