@@ -45,6 +45,7 @@ export function CropModal({ img, previewUrl, messages, onCancel, onApply }: Crop
   const [applying, setApplying] = useState(false);
 
   const stageRef = useRef<HTMLDivElement>(null);
+  const cancelBtnRef = useRef<HTMLButtonElement>(null);
   const dragRef = useRef<{
     mode: DragMode;
     startX: number;
@@ -58,11 +59,16 @@ export function CropModal({ img, previewUrl, messages, onCancel, onApply }: Crop
   });
 
   useEffect(() => {
+    const prevFocus = document.activeElement as HTMLElement | null;
+    cancelBtnRef.current?.focus();
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onCancel();
     };
     window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      prevFocus?.focus();
+    };
   }, [onCancel]);
 
   const applyAspectPreset = (preset: AspectPreset) => {
@@ -279,7 +285,7 @@ export function CropModal({ img, previewUrl, messages, onCancel, onApply }: Crop
         </div>
 
         <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px' }}>
-          <button type="button" class="btn btn-sm" onClick={onCancel} disabled={applying}>
+          <button ref={cancelBtnRef} type="button" class="btn btn-sm" onClick={onCancel} disabled={applying}>
             {messages.closeModal}
           </button>
           <button

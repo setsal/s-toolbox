@@ -1,6 +1,6 @@
 # S-Toolbox
 
-A minimal, privacy-first, offline-ready personal utility web app built with **Preact**, **TypeScript**, and **Vite**. Everything runs 100% client-side in browser memory—zero uploads, zero telemetry, and production builds enforce `connect-src 'none'`.
+A minimal, privacy-first, offline-ready utility web app built with **Preact**, **TypeScript**, and **Vite**. Everything runs 100% client-side in browser memory—zero uploads, zero telemetry, and production builds enforce `connect-src 'none'`.
 
 ## Built-in Tools
 

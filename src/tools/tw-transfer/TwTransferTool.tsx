@@ -96,6 +96,21 @@ export function TwTransferTool({ messages }: { messages: Messages }) {
 
   const qrInputRef = useRef<HTMLInputElement>(null);
   const importInputRef = useRef<HTMLInputElement>(null);
+  const zoomCloseBtnRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!zoomAccount) return;
+    const prevFocus = document.activeElement as HTMLElement | null;
+    zoomCloseBtnRef.current?.focus();
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setZoomAccount(null);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      prevFocus?.focus();
+    };
+  }, [zoomAccount]);
 
   useEffect(() => {
     saveTransferBook(book);
@@ -423,6 +438,7 @@ export function TwTransferTool({ messages }: { messages: Messages }) {
   if (shareParam !== null) {
     return (
       <div class="twt-container">
+        {toast && <div class="twt-toast" role="status" aria-live="polite">{toast}</div>}
         <div class="twt-shared-topbar">
           <span class="twt-badge">{t.sharedBadge}</span>
           <button type="button" class="btn btn-sm" onClick={exitSharedMode}>
@@ -511,8 +527,14 @@ export function TwTransferTool({ messages }: { messages: Messages }) {
         ) : null}
 
         {zoomAccount && zoomAccount.qrPayload && (
-          <div class="modal-backdrop" onClick={() => setZoomAccount(null)}>
-            <div class="modal twt-qr-modal" onClick={(e) => e.stopPropagation()}>
+          <div
+            class="modal-backdrop"
+            role="dialog"
+            aria-modal="true"
+            aria-label={`${zoomAccount.bankCode} ${zoomAccount.bankName}`}
+            onClick={() => setZoomAccount(null)}
+          >
+            <div class="card modal-dialog twt-qr-modal" onClick={(e) => e.stopPropagation()}>
               <div class="twt-card-head" style={{ justifyContent: 'center' }}>
                 <span class="twt-code-pill">{zoomAccount.bankCode}</span>
                 <span class="twt-bank-name">{zoomAccount.bankName}</span>
@@ -525,7 +547,7 @@ export function TwTransferTool({ messages }: { messages: Messages }) {
               </div>
               <p class="twt-qr-modal-hint">{t.qrModalHint}</p>
               <div class="modal-footer" style={{ justifyContent: 'center' }}>
-                <button type="button" class="btn" onClick={() => setZoomAccount(null)}>
+                <button ref={zoomCloseBtnRef} type="button" class="btn" onClick={() => setZoomAccount(null)}>
                   {t.close}
                 </button>
               </div>
@@ -539,7 +561,7 @@ export function TwTransferTool({ messages }: { messages: Messages }) {
   // --- Manager Mode ---
   return (
     <div class="twt-container">
-      {toast && <div class="twt-toast">{toast}</div>}
+      {toast && <div class="twt-toast" role="status" aria-live="polite">{toast}</div>}
 
       <div class="twt-toolbar">
         <div>
@@ -619,7 +641,16 @@ export function TwTransferTool({ messages }: { messages: Messages }) {
             <div class="twt-qr-upload-row">
               <div
                 class={`dropzone twt-qr-drop ${draggingQr ? 'dragging' : ''}`}
+                role="button"
+                tabIndex={0}
+                aria-label={t.qrDropTitle}
                 onClick={() => qrInputRef.current?.click()}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    qrInputRef.current?.click();
+                  }
+                }}
                 onDragOver={(e) => {
                   e.preventDefault();
                   setDraggingQr(true);
@@ -889,8 +920,14 @@ export function TwTransferTool({ messages }: { messages: Messages }) {
       )}
 
       {zoomAccount && zoomAccount.qrPayload && (
-        <div class="modal-backdrop" onClick={() => setZoomAccount(null)}>
-          <div class="modal twt-qr-modal" onClick={(e) => e.stopPropagation()}>
+        <div
+          class="modal-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-label={`${zoomAccount.bankCode} ${zoomAccount.bankName}`}
+          onClick={() => setZoomAccount(null)}
+        >
+          <div class="card modal-dialog twt-qr-modal" onClick={(e) => e.stopPropagation()}>
             <div class="twt-card-head" style={{ justifyContent: 'center' }}>
               <span class="twt-code-pill">{zoomAccount.bankCode}</span>
               <span class="twt-bank-name">{zoomAccount.bankName}</span>
@@ -903,7 +940,7 @@ export function TwTransferTool({ messages }: { messages: Messages }) {
             </div>
             <p class="twt-qr-modal-hint">{t.qrModalHint}</p>
             <div class="modal-footer" style={{ justifyContent: 'center' }}>
-              <button type="button" class="btn" onClick={() => setZoomAccount(null)}>
+              <button ref={zoomCloseBtnRef} type="button" class="btn" onClick={() => setZoomAccount(null)}>
                 {t.close}
               </button>
             </div>

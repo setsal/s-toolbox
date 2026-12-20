@@ -24,8 +24,8 @@ export function applyLocale(locale: Locale): void {
   document.documentElement.lang = locale;
   document.title =
     locale === 'en'
-      ? 'S-Toolbox — Minimal Privacy-First Personal Toolbox'
-      : 'S-Toolbox — 個人極簡安全工具箱';
+      ? 'S-Toolbox — Minimal Privacy-First Toolbox'
+      : 'S-Toolbox — 極簡安全工具箱';
 }
 
 export interface Messages {
@@ -165,7 +165,7 @@ export interface Messages {
 
 const ZH_HANT: Messages = {
   locale: 'zh-Hant',
-  brandSub: '個人極簡工具箱',
+  brandSub: '極簡工具箱',
   navHome: '首頁總覽',
   navFavorites: '我的最愛',
   navFavoritesSection: '已釘選捷徑',
@@ -184,10 +184,10 @@ const ZH_HANT: Messages = {
   favMoveDown: '下移',
   favManage: '管理最愛',
   homeTitle: '歡迎使用 S-Toolbox',
-  homeDesc: '極簡、安全、100% 本地運算的個人工具箱',
+  homeDesc: '極簡、安全、100% 本地運算的瀏覽器工具箱',
   homeHeroTitle: '把常用小工具裝進你的安全百寶箱',
   homeHeroSubtitle:
-    'S-Toolbox 是一個專注於個人隱私與極小體積的純本地工具箱。所有檔案處理皆在瀏覽器記憶體完成，絕不上傳伺服器，斷網也能離線使用。',
+    'S-Toolbox 是一個重視隱私與輕量體驗的純本地工具箱。所有檔案處理都在你的瀏覽器記憶體完成，絕不上傳伺服器，斷網也能離線使用。',
   homePrimaryCta: '開始使用：客製化浮水印',
   homeDemoTitle: '即時操作示範',
   homeDemoCaption: '拖放圖片 → 自訂文字與自由拖曳定位 → 一鍵複製或清除 EXIF 匯出',
@@ -215,8 +215,8 @@ const ZH_HANT: Messages = {
   dropTitle: '拖放圖片至此、點擊選擇，或按 Ctrl+V 貼上',
   dropHint: '支援 PNG / JPEG / WebP，100% 本地處理不上傳',
   wmName: '客製化浮水印',
-  wmDesc: '本地即時裁切圖片、加上個人文字或 Logo 浮水印，並可縮圖與清除 EXIF 匯出',
-  presetsTitle: '個人範本 (僅存於本機)',
+  wmDesc: '本地即時裁切圖片、加上自訂文字或 Logo 浮水印，並可縮圖與清除 EXIF 匯出',
+  presetsTitle: '常用範本 (僅存於本機)',
   presetPlaceholder: '輸入範本名稱...',
   presetSave: '儲存',
   presetExport: '匯出 JSON',
@@ -237,7 +237,7 @@ const ZH_HANT: Messages = {
   wmColorLabel: '文字顏色',
   wmShadowLabel: '文字陰影',
   wmFontSizeLabel: '字體大小',
-  wmLogoLabel: '個人 Logo / 簽名圖檔 (PNG / SVG)',
+  wmLogoLabel: 'Logo / 簽名圖檔 (PNG / SVG)',
   wmLogoReplace: '更換 Logo 圖片',
   wmLogoSelect: '選擇 Logo 圖片',
   wmLogoScaleLabel: 'Logo 縮放',
@@ -301,7 +301,7 @@ const ZH_HANT: Messages = {
 
 const EN: Messages = {
   locale: 'en',
-  brandSub: 'Minimal Personal Toolbox',
+  brandSub: 'Minimal Toolbox',
   navHome: 'Home',
   navFavorites: 'Favorites',
   navFavoritesSection: 'Pinned Shortcuts',
@@ -320,10 +320,10 @@ const EN: Messages = {
   favMoveDown: 'Move down',
   favManage: 'Manage favorites',
   homeTitle: 'Welcome to S-Toolbox',
-  homeDesc: 'Minimal, secure, 100% local personal toolbox',
-  homeHeroTitle: 'Your Privacy-First Personal Utility Box',
+  homeDesc: 'Minimal, secure, 100% local browser toolbox',
+  homeHeroTitle: 'A Privacy-First Utility Box',
   homeHeroSubtitle:
-    'S-Toolbox is a tiny, zero-upload toolbox built for personal privacy. Everything runs locally in your browser memory—no server uploads, no tracking, and offline-ready.',
+    'S-Toolbox is a tiny, zero-upload toolbox built with privacy in mind. Everything runs locally in your browser memory—no server uploads, no tracking, and offline-ready.',
   homePrimaryCta: 'Launch Custom Watermark',
   homeDemoTitle: 'Live Workflow Demo',
   homeDemoCaption: 'Drop image → Customize & drag watermark → Copy or export with EXIF stripped',
@@ -373,7 +373,7 @@ const EN: Messages = {
   wmColorLabel: 'Text Color',
   wmShadowLabel: 'Text Shadow',
   wmFontSizeLabel: 'Font Size',
-  wmLogoLabel: 'Personal Logo / Signature (PNG / SVG)',
+  wmLogoLabel: 'Logo / Signature (PNG / SVG)',
   wmLogoReplace: 'Replace Logo',
   wmLogoSelect: 'Select Logo',
   wmLogoScaleLabel: 'Logo Scale',

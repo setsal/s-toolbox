@@ -50,7 +50,7 @@ export interface WatermarkPreset {
 export const DEFAULT_WATERMARK_CONFIG: WatermarkConfig = {
   kind: 'text',
   layout: 'anchor',
-  text: '© Personal Toolbox',
+  text: '© S-Toolbox',
   color: '#ffffff',
   shadow: true,
   fontSizePct: 4.5,

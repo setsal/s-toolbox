@@ -69,7 +69,7 @@ export interface TwTransferStrings {
 
 const ZH: TwTransferStrings = {
   pageTitle: '台灣轉帳小卡',
-  pageSubtitle: '整理個人銀行收款帳號與 TWQR，100% 儲存在本機瀏覽器，不上傳任何伺服器。',
+  pageSubtitle: '整理常用銀行收款帳號與 TWQR，100% 儲存在本機瀏覽器，不上傳任何伺服器。',
   sharedBadge: '收款名片檢視模式',
   backToManage: '管理我的帳號',
   invalidShareLink: '分享連結格式無效或已損毀，無法解析收款資訊。',

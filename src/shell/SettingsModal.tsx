@@ -1,4 +1,4 @@
-import { useEffect } from 'preact/hooks';
+import { useEffect, useRef } from 'preact/hooks';
 import type { Locale, Messages } from '../core/i18n';
 import type { ThemePreference } from '../core/storage';
 import { ShieldIcon } from './Icons';
@@ -20,12 +20,19 @@ export function SettingsModal({
   messages,
   onClose,
 }: SettingsModalProps) {
+  const closeBtnRef = useRef<HTMLButtonElement>(null);
+
   useEffect(() => {
+    const prevFocus = document.activeElement as HTMLElement | null;
+    closeBtnRef.current?.focus();
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
     };
     window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      prevFocus?.focus();
+    };
   }, [onClose]);
 
   return (
@@ -41,7 +48,7 @@ export function SettingsModal({
       <div class="card modal-dialog" style={{ maxWidth: '420px', gap: '16px' }}>
         <div class="modal-header">
           <div class="modal-title">{messages.settingsTitle}</div>
-          <button type="button" class="btn btn-sm" onClick={onClose}>
+          <button ref={closeBtnRef} type="button" class="btn btn-sm" onClick={onClose}>
             {messages.closeModal}
           </button>
         </div>

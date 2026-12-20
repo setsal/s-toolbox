@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Guidance for coding agents working in **S-Toolbox** (`s-toolbox`), a privacy-first, offline-ready personal utility web app built with Preact, TypeScript, and Vite.
+Guidance for coding agents working in **S-Toolbox** (`s-toolbox`), a privacy-first, offline-ready utility web app built with Preact, TypeScript, and Vite.
 
 ## Commands
 

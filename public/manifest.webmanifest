@@ -1,7 +1,7 @@
 {
-  "name": "S-Toolbox — 個人極簡安全工具箱",
+  "name": "S-Toolbox — 極簡安全工具箱",
   "short_name": "S-Toolbox",
-  "description": "100% 本地運算、零上傳、極簡安全的個人工具箱",
+  "description": "100% 本地運算、零上傳的極簡安全工具箱",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#0f172a",

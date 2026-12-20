@@ -1,5 +1,5 @@
 import type { ComponentChildren } from 'preact';
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import type { Messages } from '../core/i18n';
 import type { ToolboxPlugin } from '../core/registry';
 import {
@@ -38,10 +38,25 @@ export function Layout({
   children,
 }: LayoutProps) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const menuBtnRef = useRef<HTMLButtonElement>(null);
+  const drawerRef = useRef<HTMLDivElement>(null);
+  const wasMenuOpenRef = useRef(false);
   const activeTool = tools.find((t) => t.id === activeToolId);
+  const ActiveToolIcon = activeTool?.icon;
   const favoriteTools = favoriteIds
     .map((id) => tools.find((t) => t.id === id))
     .filter((t): t is ToolboxPlugin => Boolean(t));
+
+  useEffect(() => {
+    if (menuOpen) {
+      wasMenuOpenRef.current = true;
+      const firstFocusable = drawerRef.current?.querySelector<HTMLElement>('button');
+      firstFocusable?.focus();
+    } else if (wasMenuOpenRef.current) {
+      wasMenuOpenRef.current = false;
+      menuBtnRef.current?.focus();
+    }
+  }, [menuOpen]);
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -191,6 +206,7 @@ export function Layout({
         </div>
 
         <button
+          ref={menuBtnRef}
           type="button"
           class="btn btn-sm mobile-menu-btn"
           onClick={() => setMenuOpen((prev) => !prev)}
@@ -208,7 +224,7 @@ export function Layout({
             if (e.target === e.currentTarget) setMenuOpen(false);
           }}
         >
-          <div class="card mobile-drawer" role="dialog" aria-modal="true" aria-label={messages.navAriaLabel}>
+          <div ref={drawerRef} class="card mobile-drawer" role="dialog" aria-modal="true" aria-label={messages.navAriaLabel}>
             <nav class="nav-list" aria-label={messages.navAriaLabel}>
               {renderNavItems()}
             </nav>
@@ -235,21 +251,32 @@ export function Layout({
 
       <main class="main-area">
         <header class="topbar">
-          <div>
-            <h1 class="topbar-title" style={{ margin: 0 }}>
-              {activeToolId === 'home'
-                ? messages.homeTitle
-                : activeTool
-                  ? activeTool.getName(messages)
-                  : 'S-Toolbox'}
-            </h1>
-            {activeToolId === 'home' ? (
-              <div class="topbar-desc">{messages.homeDesc}</div>
-            ) : (
-              activeTool && (
-                <div class="topbar-desc">{activeTool.getDescription(messages)}</div>
-              )
-            )}
+          <div class="topbar-leading">
+            <div class="topbar-icon" aria-hidden="true">
+              {activeToolId === 'home' ? (
+                <HomeIcon size={18} />
+              ) : ActiveToolIcon ? (
+                <ActiveToolIcon size={18} />
+              ) : (
+                <ToolboxIcon size={18} />
+              )}
+            </div>
+            <div class="topbar-text">
+              <h1 class="topbar-title" style={{ margin: 0 }}>
+                {activeToolId === 'home'
+                  ? messages.homeTitle
+                  : activeTool
+                    ? activeTool.getName(messages)
+                    : 'S-Toolbox'}
+              </h1>
+              {activeToolId === 'home' ? (
+                <div class="topbar-desc">{messages.homeDesc}</div>
+              ) : (
+                activeTool && (
+                  <div class="topbar-desc">{activeTool.getDescription(messages)}</div>
+                )
+              )}
+            </div>
           </div>
         </header>
         <section class="workspace">{children}</section>
