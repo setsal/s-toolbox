@@ -11,13 +11,100 @@ const PORT = 4173;
 const BASE_URL = `http://127.0.0.1:${PORT}`;
 
 const PAUSE = {
-  LANDING: 1100,
-  TOOL_OPEN: 950,
+  TOOL_OPEN: 1000,
   QUICK: 850,
   STEP: 1150,
   READ: 1400,
   END: 1800,
 };
+
+async function installClickVisualizer(context) {
+  await context.addInitScript(() => {
+    const showClickIndicator = (x, y) => {
+      if (!document.body) return;
+      const ring = document.createElement('div');
+      ring.style.cssText = [
+        'position:fixed',
+        `left:${x}px`,
+        `top:${y}px`,
+        'width:44px',
+        'height:44px',
+        'margin-left:-22px',
+        'margin-top:-22px',
+        'border-radius:9999px',
+        'border:3px solid #facc15',
+        'background:rgba(250,204,21,0.3)',
+        'box-shadow:0 0 14px rgba(250,204,21,0.75)',
+        'pointer-events:none',
+        'z-index:2147483647',
+      ].join(';');
+
+      const dot = document.createElement('div');
+      dot.style.cssText = [
+        'position:fixed',
+        `left:${x}px`,
+        `top:${y}px`,
+        'width:14px',
+        'height:14px',
+        'margin-left:-7px',
+        'margin-top:-7px',
+        'border-radius:9999px',
+        'background:#facc15',
+        'box-shadow:0 0 8px rgba(234,179,8,0.95)',
+        'pointer-events:none',
+        'z-index:2147483647',
+      ].join(';');
+
+      document.body.appendChild(ring);
+      document.body.appendChild(dot);
+
+      const cleanup = () => {
+        ring.remove();
+        dot.remove();
+      };
+
+      const anim = ring.animate(
+        [
+          { transform: 'scale(0.45)', opacity: 1 },
+          { transform: 'scale(1.45)', opacity: 0 },
+        ],
+        { duration: 550, easing: 'cubic-bezier(0.16, 1, 0.3, 1)', fill: 'forwards' }
+      );
+      dot.animate(
+        [
+          { transform: 'scale(1)', opacity: 0.95 },
+          { transform: 'scale(0.55)', opacity: 0 },
+        ],
+        { duration: 480, easing: 'ease-out', fill: 'forwards' }
+      );
+
+      anim.onfinish = cleanup;
+      setTimeout(cleanup, 650);
+    };
+
+    window.addEventListener(
+      'pointerdown',
+      (e) => {
+        if (typeof e.clientX === 'number' && typeof e.clientY === 'number') {
+          showClickIndicator(e.clientX, e.clientY);
+        }
+      },
+      { capture: true, passive: true }
+    );
+
+    window.addEventListener(
+      'change',
+      (e) => {
+        const target = e.target;
+        if (target instanceof HTMLSelectElement) {
+          const rect = target.getBoundingClientRect();
+          showClickIndicator(rect.left + rect.width / 2, rect.top + rect.height / 2);
+        }
+      },
+      { capture: true, passive: true }
+    );
+  });
+}
 
 async function waitForServer(url, timeoutMs = 15000) {
   const start = Date.now();
@@ -104,12 +191,10 @@ async function recordWatermarkDemo(browser, tmpDir) {
     permissions: ['clipboard-read', 'clipboard-write'],
     recordVideo: { dir: videoDir, size: { width: 1200, height: 740 } },
   });
+  await installClickVisualizer(context);
 
   const page = await context.newPage();
-  await page.goto(BASE_URL, { waitUntil: 'networkidle' });
-  await page.waitForTimeout(PAUSE.LANDING);
-
-  await page.locator('.home-tool-card button.btn-primary').nth(0).click();
+  await page.goto(`${BASE_URL}/#/watermark`, { waitUntil: 'networkidle' });
   await page.waitForTimeout(PAUSE.TOOL_OPEN);
 
   await page.locator('input[type="file"]').first().setInputFiles(samplePng);
@@ -162,13 +247,10 @@ async function recordCompressDemo(browser, tmpDir) {
     acceptDownloads: true,
     recordVideo: { dir: videoDir, size: { width: 1200, height: 740 } },
   });
+  await installClickVisualizer(context);
 
   const page = await context.newPage();
-  await page.goto(BASE_URL, { waitUntil: 'networkidle' });
-  await page.waitForTimeout(PAUSE.LANDING);
-
-  // Open Compress & Resize tool (2nd card on Home)
-  await page.locator('.home-tool-card button.btn-primary').nth(1).click();
+  await page.goto(`${BASE_URL}/#/compress`, { waitUntil: 'networkidle' });
   await page.waitForTimeout(PAUSE.TOOL_OPEN);
 
   // Upload large 2400x1500 photo
@@ -229,13 +311,10 @@ async function recordPdfMergeDemo(browser, tmpDir) {
     acceptDownloads: true,
     recordVideo: { dir: videoDir, size: { width: 1200, height: 740 } },
   });
+  await installClickVisualizer(context);
 
   const page = await context.newPage();
-  await page.goto(BASE_URL, { waitUntil: 'networkidle' });
-  await page.waitForTimeout(PAUSE.LANDING);
-
-  // Open Merge PDF tool (3rd card on Home)
-  await page.locator('.home-tool-card button.btn-primary').nth(2).click();
+  await page.goto(`${BASE_URL}/#/pdf-merge`, { waitUntil: 'networkidle' });
   await page.waitForTimeout(PAUSE.TOOL_OPEN);
 
   // Upload two sample PDFs
@@ -277,13 +356,10 @@ async function recordTwTransferDemo(browser, tmpDir) {
     acceptDownloads: true,
     recordVideo: { dir: videoDir, size: { width: 1200, height: 740 } },
   });
+  await installClickVisualizer(context);
 
   const page = await context.newPage();
-  await page.goto(BASE_URL, { waitUntil: 'networkidle' });
-  await page.waitForTimeout(PAUSE.LANDING);
-
-  // Open TW Transfer tool (4th card on Home)
-  await page.locator('.home-tool-card button.btn-primary').nth(3).click();
+  await page.goto(`${BASE_URL}/#/tw-transfer`, { waitUntil: 'networkidle' });
   await page.waitForTimeout(PAUSE.TOOL_OPEN);
 
   // Fill card title & note
