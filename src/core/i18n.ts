@@ -50,8 +50,6 @@ export interface Messages {
   homeFeature1Desc: string;
   homeFeature2Title: string;
   homeFeature2Desc: string;
-  homeFeature3Title: string;
-  homeFeature3Desc: string;
   privacyBadge: string;
   privacyBadgeTitle: string;
   themeLabel: string;
@@ -149,11 +147,9 @@ const ZH_HANT: Messages = {
   homeDemoBtn: '操作示範',
   closeModal: '關閉',
   homeFeature1Title: '零上傳隱私防護',
-  homeFeature1Desc: '正式版強制啟用 CSP connect-src none，圖片重繪自動清除 EXIF 拍攝與 GPS 資訊。',
+  homeFeature1Desc: '所有檔案僅於本機處理、零上傳延遲，圖片輸出自動清除 EXIF 拍攝與 GPS 資訊。',
   homeFeature2Title: '極小體積 · 離線 PWA',
-  homeFeature2Desc: '核心壓縮不到 20 KB，支援安裝為桌面 Web App，無網路也能即時運作。',
-  homeFeature3Title: '模組化可擴展',
-  homeFeature3Desc: '採用統一 Tool Registry 架構，未來新增壓縮、轉檔或開發小工具皆可無縫擴充。',
+  homeFeature2Desc: '可安裝為桌面或手機 Web App，無網路也能即時開啟使用。',
   privacyBadge: '100% 本機運算 · 零上傳',
   privacyBadgeTitle: '所有運算皆於本機瀏覽器執行，無任何網路上傳',
   themeLabel: '外觀主題',
@@ -251,11 +247,9 @@ const EN: Messages = {
   homeDemoBtn: 'Demo',
   closeModal: 'Close',
   homeFeature1Title: 'Zero-Upload Privacy',
-  homeFeature1Desc: 'Strict CSP (connect-src none) in production plus automatic EXIF metadata stripping.',
+  homeFeature1Desc: 'Instant local processing with zero upload delay and automatic EXIF metadata stripping.',
   homeFeature2Title: 'Tiny & Offline PWA',
-  homeFeature2Desc: 'Under 20 KB gzipped core bundle. Installable and ready to work completely offline.',
-  homeFeature3Title: 'Extensible Registry',
-  homeFeature3Desc: 'Plugin-ready architecture so new personal utilities can be added cleanly anytime.',
+  homeFeature2Desc: 'Installable as a lightweight web app and ready to work completely offline.',
   privacyBadge: '100% Local · Zero Upload',
   privacyBadgeTitle: 'All processing runs locally in your browser with zero network uploads',
   themeLabel: 'Theme',

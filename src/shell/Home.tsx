@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { Messages } from '../core/i18n';
 import type { ToolboxPlugin } from '../core/registry';
-import { LayersIcon, ShieldIcon, ZapIcon } from './Icons';
+import { ShieldIcon, ZapIcon } from './Icons';
 
 interface HomeProps {
   tools: readonly ToolboxPlugin[];
@@ -102,13 +102,6 @@ export function Home({ tools, messages, onSelectTool }: HomeProps) {
               <div class="home-feature-title">{messages.homeFeature2Title}</div>
             </div>
             <p class="home-feature-desc">{messages.homeFeature2Desc}</p>
-          </div>
-          <div class="card home-feature-card">
-            <div class="home-feature-head">
-              <LayersIcon size={16} />
-              <div class="home-feature-title">{messages.homeFeature3Title}</div>
-            </div>
-            <p class="home-feature-desc">{messages.homeFeature3Desc}</p>
           </div>
         </div>
       </section>
