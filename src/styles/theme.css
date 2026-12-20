@@ -237,6 +237,11 @@ input[type="range"]::-moz-range-thumb {
   box-shadow: inset 3px 0 0 var(--accent);
 }
 
+.settings-btn {
+  width: 100%;
+  justify-content: center;
+}
+
 .sidebar-footer {
   display: flex;
   flex-direction: column;
@@ -774,6 +779,15 @@ input[type="range"]::-moz-range-thumb {
     border-top: none;
     padding-top: 0;
     flex-direction: row;
+    margin-left: auto;
+  }
+  .settings-btn {
+    width: 36px;
+    height: 36px;
+    padding: 0;
+  }
+  .settings-btn-label {
+    display: none;
   }
   .workspace {
     padding: 14px 12px;
