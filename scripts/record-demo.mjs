@@ -106,7 +106,7 @@ async function recordWatermarkDemo(browser, tmpDir) {
   await page.waitForSelector('canvas.wm-preview-canvas');
   await page.waitForTimeout(600);
 
-  const textInput = page.locator('.wm-controls input[type="text"]').nth(1);
+  const textInput = page.locator('#wm-text-input');
   await textInput.fill('© S-Toolbox 2026');
   await page.waitForTimeout(500);
 
