@@ -40,6 +40,7 @@ export interface Messages {
   homePrimaryCta: string;
   homeDemoTitle: string;
   homeDemoCaption: string;
+  cmpDemoCaption: string;
   homeToolsHeading: string;
   homeAboutHeading: string;
   homeOpenTool: string;
@@ -135,6 +136,7 @@ const ZH_HANT: Messages = {
   homePrimaryCta: '開始使用：客製化浮水印',
   homeDemoTitle: '即時操作示範',
   homeDemoCaption: '拖放圖片 → 自訂文字與自由拖曳定位 → 一鍵複製或清除 EXIF 匯出',
+  cmpDemoCaption: '拖放手機大圖 → 選擇最大邊長與 WebP 畫質 → 即時查看瘦身比例並下載',
   homeToolsHeading: '目前可用工具',
   homeAboutHeading: '關於 S-Toolbox',
   homeOpenTool: '開啟工具 →',
@@ -230,6 +232,7 @@ const EN: Messages = {
   homePrimaryCta: 'Launch Custom Watermark',
   homeDemoTitle: 'Live Workflow Demo',
   homeDemoCaption: 'Drop image → Customize & drag watermark → Copy or export with EXIF stripped',
+  cmpDemoCaption: 'Drop large photo → Pick max edge & WebP quality → Inspect savings & export',
   homeToolsHeading: 'Available Tools',
   homeAboutHeading: 'About S-Toolbox',
   homeOpenTool: 'Open Tool →',

@@ -141,7 +141,7 @@ export function Home({ tools, messages, onSelectTool }: HomeProps) {
             <p class="home-tool-desc">{demoTool.getDescription(messages)}</p>
             {!demoMissing ? (
               <img
-                src="/demo-watermark.gif"
+                src={`/demo-${demoTool.id}.gif`}
                 alt={messages.homeDemoTitle}
                 class="home-demo-media"
                 onError={() => setDemoMissing(true)}
@@ -151,7 +151,9 @@ export function Home({ tools, messages, onSelectTool }: HomeProps) {
                 <span>npm run demo:record</span>
               </div>
             )}
-            <div class="home-demo-caption">{messages.homeDemoCaption}</div>
+            <div class="home-demo-caption">
+              {demoTool.id === 'compress' ? messages.cmpDemoCaption : messages.homeDemoCaption}
+            </div>
             <div class="modal-footer">
               <button
                 type="button"
