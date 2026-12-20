@@ -2,6 +2,7 @@ import { execFileSync, spawn } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { PDFDocument, StandardFonts } from 'pdf-lib';
 import { chromium } from 'playwright';
 
 const ROOT = process.cwd();
@@ -190,6 +191,139 @@ async function recordCompressDemo(browser, tmpDir) {
   convertWebmToGif(rawVideoPath, path.join(PUBLIC_DIR, 'demo-compress.gif'), tmpDir);
 }
 
+async function createSamplePdf(outPath, title, pageCount) {
+  const doc = await PDFDocument.create();
+  const font = await doc.embedFont(StandardFonts.HelveticaBold);
+  for (let i = 1; i <= pageCount; i += 1) {
+    const page = doc.addPage([595, 842]);
+    page.drawText(`${title} - Page ${i}/${pageCount}`, {
+      x: 60,
+      y: 760,
+      size: 20,
+      font,
+    });
+  }
+  const bytes = await doc.save();
+  fs.writeFileSync(outPath, bytes);
+}
+
+async function recordPdfMergeDemo(browser, tmpDir) {
+  const pdf1 = path.join(tmpDir, 'contract-part1.pdf');
+  const pdf2 = path.join(tmpDir, 'appendix-part2.pdf');
+  const videoDir = path.join(tmpDir, 'video-pdf-merge');
+  fs.mkdirSync(videoDir, { recursive: true });
+  await createSamplePdf(pdf1, 'Contract Part 1', 2);
+  await createSamplePdf(pdf2, 'Appendix Part 2', 3);
+
+  const context = await browser.newContext({
+    viewport: { width: 1200, height: 740 },
+    acceptDownloads: true,
+    recordVideo: { dir: videoDir, size: { width: 1200, height: 740 } },
+  });
+
+  const page = await context.newPage();
+  await page.goto(BASE_URL, { waitUntil: 'networkidle' });
+  await page.waitForTimeout(600);
+
+  // Open Merge PDF tool (3rd card on Home)
+  await page.locator('.home-tool-card button.btn-primary').nth(2).click();
+  await page.waitForTimeout(500);
+
+  // Upload two sample PDFs
+  await page.locator('input[type="file"]').first().setInputFiles([pdf1, pdf2]);
+  await page.waitForSelector('.cmp-row');
+  await page.waitForTimeout(900);
+
+  // Move second file up to demonstrate reordering
+  await page.locator('.cmp-row').nth(1).locator('button').first().click();
+  await page.waitForTimeout(750);
+
+  // Customize output filename
+  const nameInput = page.locator('#pdf-output-name');
+  await nameInput.fill('merged-report.pdf');
+  await page.waitForTimeout(550);
+
+  // Click Merge & Download
+  await page.locator('.cmp-controls button.btn-primary').click();
+  await page.waitForSelector('.status-pill.success');
+  await page.waitForTimeout(1000);
+
+  const video = page.video();
+  await context.close();
+
+  const rawVideoPath = await video?.path();
+  if (!rawVideoPath || !fs.existsSync(rawVideoPath)) {
+    throw new Error('Playwright did not produce a pdf-merge demo video');
+  }
+  convertWebmToGif(rawVideoPath, path.join(PUBLIC_DIR, 'demo-pdf-merge.gif'), tmpDir);
+}
+
+async function recordTwTransferDemo(browser, tmpDir) {
+  const videoDir = path.join(tmpDir, 'video-tw-transfer');
+  fs.mkdirSync(videoDir, { recursive: true });
+
+  const context = await browser.newContext({
+    viewport: { width: 1200, height: 740 },
+    permissions: ['clipboard-read', 'clipboard-write'],
+    acceptDownloads: true,
+    recordVideo: { dir: videoDir, size: { width: 1200, height: 740 } },
+  });
+
+  const page = await context.newPage();
+  await page.goto(BASE_URL, { waitUntil: 'networkidle' });
+  await page.waitForTimeout(600);
+
+  // Open TW Transfer tool (4th card on Home)
+  await page.locator('.home-tool-card button.btn-primary').nth(3).click();
+  await page.waitForTimeout(550);
+
+  // Fill card title & note
+  const metaInputs = page.locator('.twt-meta-card input');
+  await metaInputs.nth(0).fill('王小明的收款帳號');
+  await metaInputs.nth(1).fill('轉帳後請告知末五碼');
+  await page.waitForTimeout(450);
+
+  // Add first account (822 - fake account)
+  await page.locator('.twt-toolbar-actions button.btn-primary').click();
+  await page.waitForSelector('.twt-form-card');
+  await page.locator('.twt-form-card select').selectOption('822');
+  const formInputs = page.locator('.twt-form-grid input[type="text"]');
+  await formInputs.nth(0).fill('00001234567890');
+  await formInputs.nth(1).fill('常用收款');
+  await page.waitForTimeout(650);
+  await page.locator('.twt-form-actions button[type="submit"]').click();
+  await page.waitForTimeout(500);
+
+  // Add second account (808 - fake account)
+  await page.locator('.twt-toolbar-actions button.btn-primary').click();
+  await page.waitForSelector('.twt-form-card');
+  await page.locator('.twt-form-card select').selectOption('808');
+  const formInputs2 = page.locator('.twt-form-grid input[type="text"]');
+  await formInputs2.nth(0).fill('00009876543210');
+  await formInputs2.nth(1).fill('分帳專用');
+  await page.waitForTimeout(650);
+  await page.locator('.twt-form-actions button[type="submit"]').click();
+  await page.waitForTimeout(650);
+
+  // Preview shared card view
+  await page.locator('.twt-share-bar button').nth(2).click();
+  await page.waitForSelector('.twt-shared-topbar');
+  await page.waitForTimeout(750);
+
+  // Click Copy Account on first shared card
+  await page.locator('.twt-card .twt-copy-row button').nth(1).click();
+  await page.waitForTimeout(900);
+
+  const video = page.video();
+  await context.close();
+
+  const rawVideoPath = await video?.path();
+  if (!rawVideoPath || !fs.existsSync(rawVideoPath)) {
+    throw new Error('Playwright did not produce a tw-transfer demo video');
+  }
+  convertWebmToGif(rawVideoPath, path.join(PUBLIC_DIR, 'demo-tw-transfer.gif'), tmpDir);
+}
+
 async function main() {
   const target = process.argv[2] ?? 'all';
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 's-toolbox-demo-'));
@@ -209,6 +343,12 @@ async function main() {
     }
     if (target === 'all' || target === 'compress') {
       await recordCompressDemo(browser, tmpDir);
+    }
+    if (target === 'all' || target === 'pdf-merge') {
+      await recordPdfMergeDemo(browser, tmpDir);
+    }
+    if (target === 'all' || target === 'tw-transfer') {
+      await recordTwTransferDemo(browser, tmpDir);
     }
   } finally {
     if (browser) await browser.close().catch(() => {});

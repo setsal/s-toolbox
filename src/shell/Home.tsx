@@ -145,7 +145,13 @@ export function Home({ tools, messages, onSelectTool }: HomeProps) {
               </div>
             )}
             <div class="home-demo-caption">
-              {demoTool.id === 'compress' ? messages.cmpDemoCaption : messages.homeDemoCaption}
+              {demoTool.id === 'compress'
+                ? messages.cmpDemoCaption
+                : demoTool.id === 'pdf-merge'
+                  ? messages.pdfMergeDemoCaption
+                  : demoTool.id === 'tw-transfer'
+                    ? messages.twTransferDemoCaption
+                    : messages.homeDemoCaption}
             </div>
             <div class="modal-footer">
               <button

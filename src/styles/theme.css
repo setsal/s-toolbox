@@ -1316,3 +1316,414 @@ input[type="range"]::-moz-range-thumb {
     scroll-behavior: auto !important;
   }
 }
+
+/* --- TW Transfer Tool --- */
+.twt-container {
+  max-width: 980px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.twt-toast {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 80;
+  background: var(--text);
+  color: var(--bg);
+  padding: 10px 16px;
+  border-radius: var(--radius);
+  font-size: 13px;
+  font-weight: 500;
+  box-shadow: var(--shadow-md);
+}
+
+.twt-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.twt-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.twt-subtitle {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.twt-toolbar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.twt-meta-card,
+.twt-form-card {
+  padding: 16px;
+}
+
+.twt-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 12px;
+}
+
+.twt-form-title {
+  margin: 0 0 14px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.twt-form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+}
+
+.twt-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.twt-qr-upload-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: stretch;
+}
+
+.twt-qr-drop {
+  flex: 1 1 260px;
+  min-height: 112px;
+  padding: 14px;
+}
+
+.twt-qr-preview-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: #ffffff;
+}
+
+.twt-qr-img {
+  display: block;
+  border-radius: 6px;
+  background: #ffffff;
+}
+
+.twt-qr-placeholder {
+  background: var(--bg-muted);
+  border-radius: 6px;
+}
+
+.twt-qr-status {
+  margin-top: 8px;
+  font-size: 12.5px;
+  font-weight: 500;
+}
+
+.twt-qr-status-ok {
+  color: var(--success);
+}
+
+.twt-qr-status-err {
+  color: var(--danger);
+}
+
+.twt-qr-status-loading {
+  color: var(--text-muted);
+}
+
+.twt-mono {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+}
+
+.twt-list-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.twt-list-summary {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.twt-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 14px;
+}
+
+.twt-card {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  transition: opacity 0.15s ease, border-color 0.15s ease;
+}
+
+.twt-card-selected {
+  border-color: var(--border-strong);
+}
+
+.twt-card-dim {
+  opacity: 0.62;
+}
+
+.twt-card-top,
+.twt-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.twt-card-head {
+  justify-content: flex-start;
+  flex-wrap: wrap;
+}
+
+.twt-check-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  min-width: 0;
+}
+
+.twt-code-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.twt-bank-name {
+  font-weight: 600;
+  font-size: 15px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.twt-tag-pill {
+  font-size: 11.5px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--bg-muted);
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+.twt-account-num {
+  font-family: var(--font-mono);
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  word-break: break-all;
+}
+
+.twt-branch {
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+
+.twt-copy-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 2px;
+}
+
+.twt-card-qr {
+  display: flex;
+  justify-content: center;
+  padding-top: 6px;
+}
+
+.twt-qr-btn {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: #ffffff;
+  color: #475569;
+}
+
+.twt-qr-btn:hover {
+  border-color: var(--accent);
+}
+
+.twt-qr-zoom-hint {
+  font-size: 11px;
+}
+
+.twt-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+
+.twt-card-move,
+.twt-card-edit {
+  display: flex;
+  gap: 4px;
+}
+
+.twt-btn-danger:hover:not(:disabled) {
+  color: var(--danger);
+  border-color: var(--danger);
+}
+
+.twt-share-bar {
+  padding: 14px 16px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+
+.twt-empty {
+  padding: 32px 20px;
+  text-align: center;
+}
+
+.twt-empty-title {
+  font-size: 16px;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+.twt-empty-desc {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 13.5px;
+}
+
+.twt-shared-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.twt-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.twt-shared-header {
+  padding: 4px 0;
+}
+
+.twt-shared-title {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.twt-shared-note {
+  margin: 6px 0 0;
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+.twt-shared-actions {
+  display: flex;
+  justify-content: center;
+  padding-top: 4px;
+}
+
+.twt-qr-modal {
+  max-width: 340px;
+  text-align: center;
+}
+
+.twt-qr-modal-box {
+  display: inline-flex;
+  padding: 12px;
+  background: #ffffff;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+}
+
+.twt-qr-modal-hint {
+  margin: 10px 0 14px;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.twt-notice {
+  padding: 12px 16px;
+  border-radius: var(--radius);
+  border: 1px solid rgba(217, 119, 6, 0.35);
+  background: rgba(217, 119, 6, 0.08);
+  color: var(--text);
+}
+
+.twt-notice-title {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #b45309;
+  margin-bottom: 4px;
+}
+
+:root[data-theme="dark"] .twt-notice-title {
+  color: #fbbf24;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .twt-notice-title {
+    color: #fbbf24;
+  }
+}
+
+.twt-notice-body {
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--text-muted);
+}
+
+.twt-divider {
+  border: 0;
+  border-top: 1px solid var(--border);
+  margin: 2px 0;
+}

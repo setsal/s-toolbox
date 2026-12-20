@@ -29,6 +29,7 @@ export function applyLocale(locale: Locale): void {
 }
 
 export interface Messages {
+  locale: Locale;
   brandSub: string;
   navHome: string;
   navTools: string;
@@ -125,9 +126,31 @@ export interface Messages {
   cmpDesc: string;
   cmpSummary: (count: number, before: string, after: string) => string;
   cmpProcessing: string;
+  pdfMergeName: string;
+  pdfMergeDesc: string;
+  pdfMergeDemoCaption: string;
+  pdfDropTitle: string;
+  pdfDropHint: string;
+  pdfAddFiles: string;
+  pdfPages: (count: number) => string;
+  pdfSummary: (files: number, pages: number, size: string) => string;
+  pdfOutputNameLabel: string;
+  pdfMergeBtn: string;
+  pdfMerging: string;
+  pdfMergedMsg: (pages: number, size: string) => string;
+  pdfDownloadAgain: string;
+  pdfLoadError: (name: string) => string;
+  pdfNeedTwoFiles: string;
+  pdfMoveUp: string;
+  pdfMoveDown: string;
+  pdfRemoveFile: string;
+  twTransferName: string;
+  twTransferDesc: string;
+  twTransferDemoCaption: string;
 }
 
 const ZH_HANT: Messages = {
+  locale: 'zh-Hant',
   brandSub: '個人極簡工具箱',
   navHome: '首頁總覽',
   navTools: '工具模組',
@@ -225,9 +248,31 @@ const ZH_HANT: Messages = {
   cmpDesc: '將手機大圖快速縮小尺寸並壓縮體積，自動清除 EXIF 隱私資訊',
   cmpSummary: (count, before, after) => `共 ${count} 張 · ${before} → ${after}`,
   cmpProcessing: '處理中...',
+  pdfMergeName: '合併 PDF',
+  pdfMergeDesc: '純前端無損合併多個 PDF 檔案，支援調整順序後直接下載，絕不上傳伺服器',
+  pdfMergeDemoCaption: '拖放多個 PDF → 上下調整合併順序 → 一鍵在本地無損合併並下載',
+  pdfDropTitle: '拖放 PDF 檔案至此，或點擊選擇檔案',
+  pdfDropHint: '支援多個 PDF 檔案，100% 本機記憶體處理不上傳',
+  pdfAddFiles: '+ 新增 PDF',
+  pdfPages: (count) => `${count} 頁`,
+  pdfSummary: (files, pages, size) => `共 ${files} 個檔案 · ${pages} 頁 · ${size}`,
+  pdfOutputNameLabel: '輸出檔名',
+  pdfMergeBtn: '合併並下載 PDF',
+  pdfMerging: '合併中...',
+  pdfMergedMsg: (pages, size) => `已完成合併（共 ${pages} 頁，${size}）`,
+  pdfDownloadAgain: '再次下載',
+  pdfLoadError: (name) => `無法讀取「${name}」：檔案可能受密碼保護或格式損毀`,
+  pdfNeedTwoFiles: '請至少加入 2 個有效的 PDF 檔案',
+  pdfMoveUp: '上移',
+  pdfMoveDown: '下移',
+  pdfRemoveFile: '移除',
+  twTransferName: '台灣轉帳小卡',
+  twTransferDesc: '整理多組台灣銀行收款帳號與 TWQR，一鍵匯出收款圖卡或壓縮分享連結，全程本機處理',
+  twTransferDemoCaption: '選擇銀行與帳號（或匯入 TWQR 截圖）→ 自動產生轉帳 QR Code → 匯出圖卡或分享收款連結',
 };
 
 const EN: Messages = {
+  locale: 'en',
   brandSub: 'Minimal Personal Toolbox',
   navHome: 'Home',
   navTools: 'Tools',
@@ -325,6 +370,27 @@ const EN: Messages = {
   cmpDesc: 'Quickly downscale large photos and shrink file size locally with EXIF stripped',
   cmpSummary: (count, before, after) => `${count} file(s) · ${before} → ${after}`,
   cmpProcessing: 'Processing...',
+  pdfMergeName: 'Merge PDF',
+  pdfMergeDesc: 'Losslessly merge multiple PDFs locally in your browser with zero uploads',
+  pdfMergeDemoCaption: 'Drop multiple PDFs → Reorder files → Merge & download locally in one click',
+  pdfDropTitle: 'Drop PDF files here, or click to browse',
+  pdfDropHint: 'Supports multiple PDFs — 100% local processing in browser memory',
+  pdfAddFiles: '+ Add PDFs',
+  pdfPages: (count) => `${count} pg`,
+  pdfSummary: (files, pages, size) => `${files} file(s) · ${pages} page(s) · ${size}`,
+  pdfOutputNameLabel: 'Output Filename',
+  pdfMergeBtn: 'Merge & Download PDF',
+  pdfMerging: 'Merging...',
+  pdfMergedMsg: (pages, size) => `Merged ${pages} page(s) (${size})`,
+  pdfDownloadAgain: 'Download Again',
+  pdfLoadError: (name) => `Could not read "${name}": file may be password-protected or corrupted`,
+  pdfNeedTwoFiles: 'Please add at least 2 valid PDF files',
+  pdfMoveUp: 'Move up',
+  pdfMoveDown: 'Move down',
+  pdfRemoveFile: 'Remove',
+  twTransferName: 'TW Transfer',
+  twTransferDesc: 'Organize Taiwan bank accounts & TWQR locally, export a PNG card or compressed share link',
+  twTransferDemoCaption: 'Select bank & account (or import TWQR screenshot) → Auto-generate TWQR → Export PNG card or share link',
 };
 
 export const MESSAGES: Record<Locale, Messages> = {
