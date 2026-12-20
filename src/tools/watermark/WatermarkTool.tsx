@@ -11,8 +11,9 @@ import {
 } from '../../core/image-pipeline';
 import { loadLocalJson, saveLocalJson } from '../../core/storage';
 import { createZipBlob } from '../../core/zip';
+import { CropModal } from '../../shell/CropModal';
 import { DropZone } from '../../shell/DropZone';
-import { CopyIcon, DownloadIcon } from '../../shell/Icons';
+import { CopyIcon, CropIcon, DownloadIcon } from '../../shell/Icons';
 import { renderWatermarkedCanvas } from './renderer';
 import {
   DEFAULT_WATERMARK_CONFIG,
@@ -58,6 +59,7 @@ export function WatermarkTool({ messages }: { messages: Messages }) {
   const [logoImg, setLogoImg] = useState<HTMLImageElement | null>(null);
   const [statusMsg, setStatusMsg] = useState<{ text: string; type: 'success' | 'error' } | null>(null);
   const [busy, setBusy] = useState(false);
+  const [cropping, setCropping] = useState(false);
 
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const addInputRef = useRef<HTMLInputElement>(null);
@@ -714,6 +716,10 @@ export function WatermarkTool({ messages }: { messages: Messages }) {
             <button type="button" class="btn btn-sm" onClick={() => addInputRef.current?.click()}>
               {messages.addImages}
             </button>
+            <button type="button" class="btn btn-sm" onClick={() => setCropping(true)}>
+              <CropIcon size={14} />
+              {messages.cropImage}
+            </button>
             <button type="button" class="btn btn-sm" onClick={clearAllImages}>
               {messages.clearAll}
             </button>
@@ -804,6 +810,27 @@ export function WatermarkTool({ messages }: { messages: Messages }) {
           </div>
         )}
       </div>
+
+      {cropping && activeImage && (
+        <CropModal
+          img={activeImage.img}
+          previewUrl={activeImage.previewUrl}
+          messages={messages}
+          onCancel={() => setCropping(false)}
+          onApply={(croppedImg, previewUrl) => {
+            const targetId = activeImage.id;
+            setImages((prev) =>
+              prev.map((item) => {
+                if (item.id !== targetId) return item;
+                URL.revokeObjectURL(item.previewUrl);
+                return { ...item, img: croppedImg, previewUrl };
+              })
+            );
+            setCropping(false);
+            showStatus(messages.cropAppliedMsg);
+          }}
+        />
+      )}
     </div>
   );
 }

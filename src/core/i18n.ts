@@ -101,6 +101,12 @@ export interface Messages {
   wmQualityLabel: string;
   addImages: string;
   clearAll: string;
+  cropImage: string;
+  cropTitle: string;
+  cropFree: string;
+  cropReset: string;
+  cropApply: string;
+  cropAppliedMsg: string;
   copyClipboard: string;
   copiedMsg: string;
   copyFailedMsg: string;
@@ -184,6 +190,12 @@ const ZH_HANT: Messages = {
   wmQualityLabel: '畫質',
   addImages: '+ 新增圖片',
   clearAll: '清空',
+  cropImage: '裁切圖片',
+  cropTitle: '裁切圖片範圍',
+  cropFree: '自由比例',
+  cropReset: '重設',
+  cropApply: '套用裁切',
+  cropAppliedMsg: '已套用裁切',
   copyClipboard: '複製到剪貼簿',
   copiedMsg: '已複製到剪貼簿',
   copyFailedMsg: '複製失敗',
@@ -267,6 +279,12 @@ const EN: Messages = {
   wmQualityLabel: 'Quality',
   addImages: '+ Add Images',
   clearAll: 'Clear',
+  cropImage: 'Crop',
+  cropTitle: 'Crop Image',
+  cropFree: 'Free',
+  cropReset: 'Reset',
+  cropApply: 'Apply Crop',
+  cropAppliedMsg: 'Crop applied',
   copyClipboard: 'Copy to Clipboard',
   copiedMsg: 'Copied to clipboard',
   copyFailedMsg: 'Copy failed',
