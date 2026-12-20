@@ -1727,3 +1727,113 @@ input[type="range"]::-moz-range-thumb {
   border-top: 1px solid var(--border);
   margin: 2px 0;
 }
+
+/* Sidebar Favorite & Tool Rows */
+.nav-row {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.nav-row:hover {
+  background: var(--bg-muted);
+}
+
+.nav-row.active {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+
+.nav-row .nav-item,
+.nav-row .nav-item:hover,
+.nav-row .nav-item.active {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  box-shadow: none;
+}
+
+.nav-row:hover .nav-item {
+  color: var(--text);
+}
+
+.nav-row.active .nav-item {
+  color: var(--accent);
+}
+
+.nav-item-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nav-row-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding-right: 6px;
+  flex-shrink: 0;
+}
+
+.nav-action-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-muted);
+  transition: background 0.15s, color 0.15s, opacity 0.15s;
+}
+
+.nav-action-btn:hover:not(:disabled) {
+  background: var(--bg-elevated);
+  color: var(--text);
+}
+
+.nav-action-btn:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.nav-action-btn.active {
+  color: var(--accent);
+}
+
+.nav-action-btn.nav-star-idle {
+  opacity: 0.35;
+}
+
+.nav-row:hover .nav-action-btn.nav-star-idle,
+.nav-action-btn.nav-star-idle:focus-visible {
+  opacity: 0.85;
+}
+
+.nav-reorder-btn {
+  display: none;
+}
+
+.nav-row:hover .nav-reorder-btn,
+.nav-row:focus-within .nav-reorder-btn {
+  display: inline-flex;
+}
+
+.fav-head-pin-btn {
+  margin-left: auto;
+  padding: 5px 7px;
+  color: var(--text-muted);
+}
+
+.fav-head-pin-btn.active {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+}

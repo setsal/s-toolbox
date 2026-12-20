@@ -32,8 +32,22 @@ export interface Messages {
   locale: Locale;
   brandSub: string;
   navHome: string;
+  navFavorites: string;
+  navFavoritesSection: string;
   navTools: string;
   navAriaLabel: string;
+  favTitle: string;
+  favDesc: string;
+  favPinnedHeading: string;
+  favAllHeading: string;
+  favEmptyTitle: string;
+  favEmptyDesc: string;
+  favPin: string;
+  favPinned: string;
+  favUnpin: string;
+  favMoveUp: string;
+  favMoveDown: string;
+  favManage: string;
   homeTitle: string;
   homeDesc: string;
   homeHeroTitle: string;
@@ -153,8 +167,22 @@ const ZH_HANT: Messages = {
   locale: 'zh-Hant',
   brandSub: '個人極簡工具箱',
   navHome: '首頁總覽',
-  navTools: '工具模組',
+  navFavorites: '我的最愛',
+  navFavoritesSection: '已釘選捷徑',
+  navTools: '全部工具',
   navAriaLabel: '工具清單',
+  favTitle: '我的最愛',
+  favDesc: '自由拼裝常用小工具，釘選後即可在左側邊欄第一時間快速開啟',
+  favPinnedHeading: '已釘選到側邊欄',
+  favAllHeading: '挑選並拼裝工具',
+  favEmptyTitle: '尚未釘選任何工具',
+  favEmptyDesc: '點擊下方任一工具的「釘選」按鈕，即可將它固定在側邊欄最上方。',
+  favPin: '釘選',
+  favPinned: '已釘選',
+  favUnpin: '取消釘選',
+  favMoveUp: '上移',
+  favMoveDown: '下移',
+  favManage: '管理最愛',
   homeTitle: '歡迎使用 S-Toolbox',
   homeDesc: '極簡、安全、100% 本地運算的個人工具箱',
   homeHeroTitle: '把常用小工具裝進你的安全百寶箱',
@@ -275,8 +303,22 @@ const EN: Messages = {
   locale: 'en',
   brandSub: 'Minimal Personal Toolbox',
   navHome: 'Home',
-  navTools: 'Tools',
+  navFavorites: 'Favorites',
+  navFavoritesSection: 'Pinned Shortcuts',
+  navTools: 'All Tools',
   navAriaLabel: 'Tool List',
+  favTitle: 'My Favorites',
+  favDesc: 'Pin your favorite tools so they appear right at the top of the sidebar for instant access',
+  favPinnedHeading: 'Pinned to Sidebar',
+  favAllHeading: 'Available Tools to Pin',
+  favEmptyTitle: 'No pinned tools yet',
+  favEmptyDesc: 'Click "Pin" on any tool below to add it to your quick-access sidebar.',
+  favPin: 'Pin',
+  favPinned: 'Pinned',
+  favUnpin: 'Unpin',
+  favMoveUp: 'Move up',
+  favMoveDown: 'Move down',
+  favManage: 'Manage favorites',
   homeTitle: 'Welcome to S-Toolbox',
   homeDesc: 'Minimal, secure, 100% local personal toolbox',
   homeHeroTitle: 'Your Privacy-First Personal Utility Box',

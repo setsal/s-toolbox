@@ -46,3 +46,23 @@ export function saveLocalJson<T>(key: string, value: T): void {
     // ignore quota errors
   }
 }
+
+const FAVORITES_KEY = 'toolbox:favorites';
+
+export function loadFavorites(validIds?: readonly string[]): string[] {
+  const raw = loadLocalJson<unknown>(FAVORITES_KEY, []);
+  if (!Array.isArray(raw)) return [];
+  const seen = new Set<string>();
+  const result: string[] = [];
+  for (const item of raw) {
+    if (typeof item !== 'string' || seen.has(item)) continue;
+    if (validIds && !validIds.includes(item)) continue;
+    seen.add(item);
+    result.push(item);
+  }
+  return result;
+}
+
+export function saveFavorites(ids: readonly string[]): void {
+  saveLocalJson(FAVORITES_KEY, ids);
+}

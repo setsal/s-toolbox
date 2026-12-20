@@ -9,7 +9,9 @@ import {
 import { getTools } from './core/registry';
 import {
   applyThemePreference,
+  loadFavorites,
   loadThemePreference,
+  saveFavorites,
   saveThemePreference,
   type ThemePreference,
 } from './core/storage';
@@ -38,6 +40,9 @@ function getToolIdFromHash(tools: readonly { id: string }[]): string {
 export function App() {
   const tools = getTools();
   const [activeToolId, setActiveToolId] = useState<string>(() => getToolIdFromHash(tools));
+  const [favoriteIds, setFavoriteIds] = useState<string[]>(() =>
+    loadFavorites(tools.map((t) => t.id))
+  );
   const [themePref, setThemePref] = useState<ThemePreference>(() => loadThemePreference());
   const [locale, setLocale] = useState<Locale>(() => loadLocale());
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -46,6 +51,10 @@ export function App() {
     applyThemePreference(themePref);
     saveThemePreference(themePref);
   }, [themePref]);
+
+  useEffect(() => {
+    saveFavorites(favoriteIds);
+  }, [favoriteIds]);
 
   useEffect(() => {
     applyLocale(locale);
@@ -74,6 +83,24 @@ export function App() {
     }
   };
 
+  const handleToggleFavorite = (id: string) => {
+    setFavoriteIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+    );
+  };
+
+  const handleMoveFavorite = (id: string, direction: 'up' | 'down') => {
+    setFavoriteIds((prev) => {
+      const idx = prev.indexOf(id);
+      if (idx === -1) return prev;
+      const targetIdx = direction === 'up' ? idx - 1 : idx + 1;
+      if (targetIdx < 0 || targetIdx >= prev.length) return prev;
+      const next = [...prev];
+      [next[idx], next[targetIdx]] = [next[targetIdx], next[idx]];
+      return next;
+    });
+  };
+
   const messages = MESSAGES[locale];
   const activeTool =
     activeToolId === 'home' ? undefined : tools.find((t) => t.id === activeToolId);
@@ -83,13 +110,22 @@ export function App() {
     <>
       <Layout
         tools={tools}
+        favoriteIds={favoriteIds}
         activeToolId={activeToolId}
         onSelectTool={handleSelectTool}
+        onToggleFavorite={handleToggleFavorite}
+        onMoveFavorite={handleMoveFavorite}
         onOpenSettings={() => setSettingsOpen(true)}
         messages={messages}
       >
         {activeToolId === 'home' ? (
-          <Home tools={tools} messages={messages} onSelectTool={handleSelectTool} />
+          <Home
+            tools={tools}
+            favoriteIds={favoriteIds}
+            messages={messages}
+            onSelectTool={handleSelectTool}
+            onToggleFavorite={handleToggleFavorite}
+          />
         ) : ActiveComponent ? (
           <ActiveComponent messages={messages} />
         ) : (

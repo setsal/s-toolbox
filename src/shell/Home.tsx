@@ -1,15 +1,23 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { Messages } from '../core/i18n';
 import type { ToolboxPlugin } from '../core/registry';
-import { ShieldIcon, ZapIcon } from './Icons';
+import { ShieldIcon, StarIcon, ZapIcon } from './Icons';
 
 interface HomeProps {
   tools: readonly ToolboxPlugin[];
+  favoriteIds: readonly string[];
   messages: Messages;
   onSelectTool: (id: string) => void;
+  onToggleFavorite: (id: string) => void;
 }
 
-export function Home({ tools, messages, onSelectTool }: HomeProps) {
+export function Home({
+  tools,
+  favoriteIds,
+  messages,
+  onSelectTool,
+  onToggleFavorite,
+}: HomeProps) {
   const [demoTool, setDemoTool] = useState<ToolboxPlugin | null>(null);
   const [demoMissing, setDemoMissing] = useState(false);
   const closeBtnRef = useRef<HTMLButtonElement>(null);
@@ -41,6 +49,7 @@ export function Home({ tools, messages, onSelectTool }: HomeProps) {
         <div class="home-grid">
           {tools.map((tool) => {
             const Icon = tool.icon;
+            const isPinned = favoriteIds.includes(tool.id);
             return (
               <div key={tool.id} class="card home-tool-card">
                 <div class="home-tool-head">
@@ -48,6 +57,16 @@ export function Home({ tools, messages, onSelectTool }: HomeProps) {
                     <Icon size={20} />
                   </div>
                   <div class="home-tool-name">{tool.getName(messages)}</div>
+                  <button
+                    type="button"
+                    class={`btn btn-sm fav-head-pin-btn ${isPinned ? 'active' : ''}`}
+                    onClick={() => onToggleFavorite(tool.id)}
+                    title={isPinned ? messages.favUnpin : messages.favPin}
+                    aria-label={isPinned ? messages.favUnpin : messages.favPin}
+                    aria-pressed={isPinned}
+                  >
+                    <StarIcon size={15} filled={isPinned} />
+                  </button>
                 </div>
                 <p class="home-tool-desc">{tool.getDescription(messages)}</p>
                 <div class="home-tool-actions">

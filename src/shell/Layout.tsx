@@ -3,18 +3,24 @@ import { useEffect, useState } from 'preact/hooks';
 import type { Messages } from '../core/i18n';
 import type { ToolboxPlugin } from '../core/registry';
 import {
+  ArrowDownIcon,
+  ArrowUpIcon,
   CloseIcon,
   HomeIcon,
   MenuIcon,
   SettingsIcon,
   ShieldIcon,
+  StarIcon,
   ToolboxIcon,
 } from './Icons';
 
 interface LayoutProps {
   tools: readonly ToolboxPlugin[];
+  favoriteIds: readonly string[];
   activeToolId: string;
   onSelectTool: (id: string) => void;
+  onToggleFavorite: (id: string) => void;
+  onMoveFavorite: (id: string, direction: 'up' | 'down') => void;
   onOpenSettings: () => void;
   messages: Messages;
   children: ComponentChildren;
@@ -22,14 +28,20 @@ interface LayoutProps {
 
 export function Layout({
   tools,
+  favoriteIds,
   activeToolId,
   onSelectTool,
+  onToggleFavorite,
+  onMoveFavorite,
   onOpenSettings,
   messages,
   children,
 }: LayoutProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const activeTool = tools.find((t) => t.id === activeToolId);
+  const favoriteTools = favoriteIds
+    .map((id) => tools.find((t) => t.id === id))
+    .filter((t): t is ToolboxPlugin => Boolean(t));
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -56,22 +68,87 @@ export function Layout({
         <HomeIcon size={17} />
         <span>{messages.navHome}</span>
       </button>
+
+      {favoriteTools.length > 0 && (
+        <>
+          <div class="nav-section-label" style={{ marginTop: '10px' }}>
+            {messages.navFavorites}
+          </div>
+          {favoriteTools.map((tool, index) => {
+            const Icon = tool.icon;
+            return (
+              <div key={`fav-${tool.id}`} class="nav-row">
+                <button
+                  type="button"
+                  class="nav-item"
+                  onClick={() => selectAndClose(tool.id)}
+                >
+                  <Icon size={17} />
+                  <span class="nav-item-label">{tool.getName(messages)}</span>
+                </button>
+                <div class="nav-row-actions">
+                  {favoriteTools.length > 1 && (
+                    <>
+                      <button
+                        type="button"
+                        class="nav-action-btn nav-reorder-btn"
+                        disabled={index === 0}
+                        onClick={() => onMoveFavorite(tool.id, 'up')}
+                        title={messages.favMoveUp}
+                        aria-label={`${messages.favMoveUp} ${tool.getName(messages)}`}
+                      >
+                        <ArrowUpIcon size={13} />
+                      </button>
+                      <button
+                        type="button"
+                        class="nav-action-btn nav-reorder-btn"
+                        disabled={index === favoriteTools.length - 1}
+                        onClick={() => onMoveFavorite(tool.id, 'down')}
+                        title={messages.favMoveDown}
+                        aria-label={`${messages.favMoveDown} ${tool.getName(messages)}`}
+                      >
+                        <ArrowDownIcon size={13} />
+                      </button>
+                    </>
+                  )}
+                </div>
+              </div>
+            );
+          })}
+        </>
+      )}
+
       <div class="nav-section-label" style={{ marginTop: '10px' }}>
         {messages.navTools}
       </div>
       {tools.map((tool) => {
         const Icon = tool.icon;
+        const isActive = tool.id === activeToolId;
+        const isPinned = favoriteIds.includes(tool.id);
         return (
-          <button
-            key={tool.id}
-            type="button"
-            class={`nav-item ${tool.id === activeToolId ? 'active' : ''}`}
-            aria-current={tool.id === activeToolId ? 'page' : undefined}
-            onClick={() => selectAndClose(tool.id)}
-          >
-            <Icon size={17} />
-            <span>{tool.getName(messages)}</span>
-          </button>
+          <div key={tool.id} class={`nav-row ${isActive ? 'active' : ''}`}>
+            <button
+              type="button"
+              class={`nav-item ${isActive ? 'active' : ''}`}
+              aria-current={isActive ? 'page' : undefined}
+              onClick={() => selectAndClose(tool.id)}
+            >
+              <Icon size={17} />
+              <span class="nav-item-label">{tool.getName(messages)}</span>
+            </button>
+            <div class="nav-row-actions">
+              <button
+                type="button"
+                class={`nav-action-btn ${isPinned ? 'active' : 'nav-star-idle'}`}
+                onClick={() => onToggleFavorite(tool.id)}
+                title={isPinned ? messages.favUnpin : messages.favPin}
+                aria-label={`${isPinned ? messages.favUnpin : messages.favPin} ${tool.getName(messages)}`}
+                aria-pressed={isPinned}
+              >
+                <StarIcon size={14} filled={isPinned} />
+              </button>
+            </div>
+          </div>
         );
       })}
     </>
