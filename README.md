@@ -2,14 +2,31 @@
 
 A minimal, privacy-first, offline-ready utility web app built with **Preact**, **TypeScript**, and **Vite**. Everything runs 100% client-side in browser memory—zero uploads, zero telemetry, and production builds enforce `connect-src 'none'`.
 
+- **Bilingual UI**: Traditional Chinese (`zh-Hant`) & English (`en`)
+- **Theme & Favorites**: Light/dark mode (follows system preference) and sidebar favorites pinning
+- **Offline PWA**: Installable via `/sw.js` with strict `connect-src 'none'` CSP in production builds
+
 ## Built-in Tools
 
-- **Custom Watermark** (`watermark`) — Crop images in-browser, apply text or logo watermarks (9-point snap, drag, tiling), resize, strip EXIF metadata, manage local JSON presets, copy to clipboard, or batch export `.zip`.
-- **Compress & Resize** (`compress`) — Downscale photos (`2048px` / `1920px` / `1600px` / `1280px`), adjust WebP/JPEG/PNG quality, strip EXIF metadata, and download individually or as a `.zip`.
-- **Merge PDF** (`pdf-merge`) — Losslessly combine multiple PDFs locally using `pdf-lib`, reorder files, and download directly.
-- **TW Transfer** (`tw-transfer`) — Manage Taiwan bank accounts and TWQR codes locally (`qrcode` / `jsqr`), import TWQR screenshots, export PNG transfer cards, or generate compressed share links.
+### Custom Watermark (`watermark`)
+Crop images in-browser, apply text or logo watermarks (9-point snap, freehand drag, full-canvas tiling), resize, strip EXIF metadata, manage local JSON presets, copy to clipboard, or batch export `.zip`.
 
-*(Bilingual `zh-Hant` / `en` UI, light/dark themes, pinned favorites, and installable offline PWA via `/sw.js`.)*
+![Custom Watermark Demo](./public/demo-watermark.webp)
+
+### Compress & Resize (`compress`)
+Downscale large photos (`2048px` / `1920px` / `1600px` / `1280px`), pick WebP/JPEG/PNG quality, strip EXIF metadata, compare before/after sizes, and download individually or as a `.zip`.
+
+![Compress & Resize Demo](./public/demo-compress.webp)
+
+### Merge PDF (`pdf-merge`)
+Losslessly combine multiple PDFs locally using `pdf-lib`, reorder files, and download directly with zero server uploads.
+
+![Merge PDF Demo](./public/demo-pdf-merge.webp)
+
+### TW Transfer (`tw-transfer`)
+Organize Taiwan bank accounts and TWQR codes locally (`qrcode` / `jsqr`), import TWQR screenshots, export PNG transfer cards, or generate compressed share links.
+
+![TW Transfer Demo](./public/demo-tw-transfer.webp)
 
 ## Development
 
@@ -18,7 +35,7 @@ npm install
 npm run dev          # Start Vite dev server
 npm run build        # Type-check (tsc -b) and build production bundle to dist/
 npm run preview      # Preview production build locally
-npm run demo:record  # Build and re-record demo GIFs in public/ via Playwright (requires ffmpeg + Edge/Chrome)
+npm run demo:record  # Build and re-record all demo WebPs in public/ via Playwright (requires ffmpeg + Edge/Chrome)
 ```
 
 ## Project Structure
