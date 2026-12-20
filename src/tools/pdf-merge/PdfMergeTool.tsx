@@ -8,6 +8,7 @@ import {
   DownloadIcon,
   TrashIcon,
 } from '../../shell/Icons';
+import { Toast } from '../../shell/Toast';
 import { inspectPdfFile, mergePdfFiles } from './merge';
 
 interface PdfItem {
@@ -31,11 +32,14 @@ function normalizePdfFilename(raw: string): string {
 
 export function PdfMergeTool({ messages }: { messages: Messages }) {
   const [items, setItems] = useState<PdfItem[]>([]);
-  const [outputName, setOutputName] = useState('merged.pdf');
+  const [outputName, setOutputName] = useState('merged');
   const [merging, setMerging] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
   const [lastMerge, setLastMerge] = useState<LastMerge | null>(null);
+  const [stageDragging, setStageDragging] = useState(false);
+  const [dragIdx, setDragIdx] = useState<number | null>(null);
+  const [dragOverIdx, setDragOverIdx] = useState<number | null>(null);
 
   const addInputRef = useRef<HTMLInputElement>(null);
 
@@ -126,7 +130,7 @@ export function PdfMergeTool({ messages }: { messages: Messages }) {
 
   if (items.length === 0) {
     return (
-      <div class="cmp-stage">
+      <div style={{ maxWidth: '720px', margin: '32px auto' }}>
         <DropZone
           accept="application/pdf,.pdf"
           multiple
@@ -134,26 +138,31 @@ export function PdfMergeTool({ messages }: { messages: Messages }) {
           title={messages.pdfDropTitle}
           hint={messages.pdfDropHint}
         />
-        {errorMsg && <div class="status-pill error">{errorMsg}</div>}
+        {errorMsg && <div class="status-pill error" style={{ marginTop: '12px' }}>{errorMsg}</div>}
       </div>
     );
   }
 
   return (
-    <div class="cmp-layout">
-      <div class="card cmp-controls">
-        <div class="field">
-          <label class="field-label" for="pdf-output-name">
-            {messages.pdfOutputNameLabel}
-          </label>
-          <input
-            id="pdf-output-name"
-            type="text"
-            class="input"
-            value={outputName}
-            onInput={(e) => setOutputName(e.currentTarget.value)}
-          />
-        </div>
+    <>
+      <Toast message={statusMsg} />
+      <div class="cmp-layout">
+        <div class="card cmp-controls">
+          <div class="field">
+            <label class="field-label" for="pdf-output-name">
+              {messages.pdfOutputNameLabel}
+            </label>
+            <div class="input-suffix-wrap">
+              <input
+                id="pdf-output-name"
+                type="text"
+                class="input"
+                value={outputName}
+                onInput={(e) => setOutputName(e.currentTarget.value)}
+              />
+              <span class="input-suffix">.pdf</span>
+            </div>
+          </div>
 
         <button
           type="button"
@@ -180,11 +189,33 @@ export function PdfMergeTool({ messages }: { messages: Messages }) {
           </button>
         )}
 
-        {statusMsg && <div class="status-pill success">{statusMsg}</div>}
         {errorMsg && <div class="status-pill error">{errorMsg}</div>}
       </div>
 
-      <div class="cmp-stage">
+      <div
+        class={`cmp-stage ${stageDragging ? 'cmp-stage-dragging' : ''}`}
+        onDragOver={(e) => {
+          if (dragIdx !== null) return;
+          if (e.dataTransfer?.types.includes('Files')) {
+            e.preventDefault();
+            setStageDragging(true);
+          }
+        }}
+        onDragLeave={(e) => {
+          if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+            setStageDragging(false);
+          }
+        }}
+        onDrop={(e) => {
+          if (dragIdx !== null) return;
+          e.preventDefault();
+          setStageDragging(false);
+          const files = Array.from(e.dataTransfer?.files ?? []).filter(
+            (f) => f.type === 'application/pdf' || f.name.toLowerCase().endsWith('.pdf')
+          );
+          if (files.length > 0) handleFiles(files);
+        }}
+      >
         <div class="card cmp-toolbar">
           <div class="cmp-meta">
             {messages.pdfSummary(items.length, totalPages, formatBytes(totalSize))}
@@ -218,7 +249,43 @@ export function PdfMergeTool({ messages }: { messages: Messages }) {
 
         <div class="cmp-list">
           {items.map((item, idx) => (
-            <div key={item.id} class="card cmp-row">
+            <div
+              key={item.id}
+              class={`card cmp-row cmp-row-draggable ${dragOverIdx === idx && dragIdx !== idx ? 'cmp-row-dragover' : ''}`}
+              draggable={!merging}
+              onDragStart={(e) => {
+                setDragIdx(idx);
+                if (e.dataTransfer) {
+                  e.dataTransfer.effectAllowed = 'move';
+                  e.dataTransfer.setData('text/plain', item.id);
+                }
+              }}
+              onDragOver={(e) => {
+                if (dragIdx === null) return;
+                e.preventDefault();
+                setDragOverIdx(idx);
+              }}
+              onDrop={(e) => {
+                if (dragIdx === null) return;
+                e.preventDefault();
+                e.stopPropagation();
+                if (dragIdx !== idx) {
+                  setItems((prev) => {
+                    const next = [...prev];
+                    const [moved] = next.splice(dragIdx, 1);
+                    next.splice(idx, 0, moved);
+                    return next;
+                  });
+                  setLastMerge(null);
+                }
+                setDragIdx(null);
+                setDragOverIdx(null);
+              }}
+              onDragEnd={() => {
+                setDragIdx(null);
+                setDragOverIdx(null);
+              }}
+            >
               <div
                 style={{
                   width: '34px',
@@ -277,6 +344,7 @@ export function PdfMergeTool({ messages }: { messages: Messages }) {
           ))}
         </div>
       </div>
-    </div>
+      </div>
+    </>
   );
 }

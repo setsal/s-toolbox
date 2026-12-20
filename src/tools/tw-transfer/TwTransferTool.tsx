@@ -8,6 +8,7 @@ import {
   TrashIcon,
   UploadIcon,
 } from '../../shell/Icons';
+import { Toast } from '../../shell/Toast';
 import { findBankByCode, TAIWAN_BANKS } from './banks';
 import { buildSharePayload, decodeShareData, encodeShareData, unpackSharePayload } from './codec';
 import { exportTransferCardPng } from './exportCard';
@@ -15,6 +16,12 @@ import { buildTwqrPayload, decodeQrFromFile, parseTwqrPayload, renderQrToDataUrl
 import { loadTransferBook, saveTransferBook } from './storage';
 import { getTwTransferStrings } from './strings';
 import type { TransferAccount, TransferBookState } from './types';
+
+function formatAccountDisplay(raw: string): string {
+  const digits = raw.replace(/\s+/g, '');
+  if (!/^\d{6,}$/.test(digits)) return raw;
+  return digits.replace(/(\d{4})(?=\d)/g, '$1 ');
+}
 
 function QrPreview({ payload, size = 112 }: { payload: string; size?: number }) {
   const [src, setSrc] = useState<string>('');
@@ -438,7 +445,7 @@ export function TwTransferTool({ messages }: { messages: Messages }) {
   if (shareParam !== null) {
     return (
       <div class="twt-container">
-        {toast && <div class="twt-toast" role="status" aria-live="polite">{toast}</div>}
+        <Toast message={toast} />
         <div class="twt-shared-topbar">
           <span class="twt-badge">{t.sharedBadge}</span>
           <button type="button" class="btn btn-sm" onClick={exitSharedMode}>
@@ -474,7 +481,7 @@ export function TwTransferTool({ messages }: { messages: Messages }) {
                     {acc.label && <span class="twt-tag-pill">{acc.label}</span>}
                   </div>
 
-                  <div class="twt-account-num">{acc.accountNumber}</div>
+                  <div class="twt-account-num">{formatAccountDisplay(acc.accountNumber)}</div>
 
                   <div class="twt-copy-row">
                     <button
@@ -540,7 +547,7 @@ export function TwTransferTool({ messages }: { messages: Messages }) {
                 <span class="twt-bank-name">{zoomAccount.bankName}</span>
               </div>
               <div class="twt-account-num" style={{ textAlign: 'center', margin: '6px 0 12px' }}>
-                {zoomAccount.accountNumber}
+                {formatAccountDisplay(zoomAccount.accountNumber)}
               </div>
               <div class="twt-qr-modal-box">
                 <QrPreview payload={zoomAccount.qrPayload} size={240} />
@@ -561,7 +568,7 @@ export function TwTransferTool({ messages }: { messages: Messages }) {
   // --- Manager Mode ---
   return (
     <div class="twt-container">
-      {toast && <div class="twt-toast" role="status" aria-live="polite">{toast}</div>}
+      <Toast message={toast} />
 
       <div class="twt-toolbar">
         <div>
@@ -813,7 +820,7 @@ export function TwTransferTool({ messages }: { messages: Messages }) {
                     {acc.label && <span class="twt-tag-pill">{acc.label}</span>}
                   </div>
 
-                  <div class="twt-account-num">{acc.accountNumber}</div>
+                  <div class="twt-account-num">{formatAccountDisplay(acc.accountNumber)}</div>
 
                   <div class="twt-copy-row">
                     <button
@@ -889,32 +896,41 @@ export function TwTransferTool({ messages }: { messages: Messages }) {
 
           {/* Share & Export Bar */}
           <div class="card twt-share-bar">
-            <button
-              type="button"
-              class="btn btn-primary"
-              disabled={exporting || selectedAccounts.length === 0}
-              onClick={() => handleExportPng(book, selectedAccounts)}
-            >
-              <DownloadIcon size={15} />
-              <span>{exporting ? t.exportingPng : t.exportPng}</span>
-            </button>
-            <button
-              type="button"
-              class="btn"
-              disabled={selectedAccounts.length === 0}
-              onClick={handleCopyShareUrl}
-            >
-              <CopyIcon size={15} />
-              <span>{t.copyShareUrl}</span>
-            </button>
-            <button
-              type="button"
-              class="btn"
-              disabled={selectedAccounts.length === 0}
-              onClick={handlePreviewShare}
-            >
-              <span>{t.previewShare}</span>
-            </button>
+            <div class="twt-share-actions">
+              <button
+                type="button"
+                class="btn btn-primary"
+                disabled={exporting || selectedAccounts.length === 0}
+                onClick={() => handleExportPng(book, selectedAccounts)}
+              >
+                <DownloadIcon size={15} />
+                <span>
+                  {exporting
+                    ? t.exportingPng
+                    : `${t.exportPng} (${selectedAccounts.length})`}
+                </span>
+              </button>
+              <button
+                type="button"
+                class="btn"
+                disabled={selectedAccounts.length === 0}
+                onClick={handleCopyShareUrl}
+              >
+                <CopyIcon size={15} />
+                <span>
+                  {t.copyShareUrl} ({selectedAccounts.length})
+                </span>
+              </button>
+              <button
+                type="button"
+                class="btn"
+                disabled={selectedAccounts.length === 0}
+                onClick={handlePreviewShare}
+              >
+                <span>{t.previewShare}</span>
+              </button>
+            </div>
+            <div class="twt-share-hint">{t.sharePrivacyHint}</div>
           </div>
         </>
       )}
@@ -933,7 +949,7 @@ export function TwTransferTool({ messages }: { messages: Messages }) {
               <span class="twt-bank-name">{zoomAccount.bankName}</span>
             </div>
             <div class="twt-account-num" style={{ textAlign: 'center', margin: '6px 0 12px' }}>
-              {zoomAccount.accountNumber}
+              {formatAccountDisplay(zoomAccount.accountNumber)}
             </div>
             <div class="twt-qr-modal-box">
               <QrPreview payload={zoomAccount.qrPayload} size={240} />

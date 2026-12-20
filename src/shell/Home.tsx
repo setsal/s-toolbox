@@ -18,6 +18,7 @@ export function Home({
   onSelectTool,
   onToggleFavorite,
 }: HomeProps) {
+  const [category, setCategory] = useState<'all' | 'image' | 'utility'>('all');
   const [demoTool, setDemoTool] = useState<ToolboxPlugin | null>(null);
   const [demoMissing, setDemoMissing] = useState(false);
   const closeBtnRef = useRef<HTMLButtonElement>(null);
@@ -41,17 +42,45 @@ export function Home({
     lastTriggerRef.current?.focus();
   };
 
+  const filteredTools =
+    category === 'all' ? tools : tools.filter((t) => t.category === category);
+
   return (
     <div class="home-page">
       {/* 1. Available Tools at the very top */}
       <section class="home-section">
-        <h2 class="home-section-title">{messages.homeToolsHeading}</h2>
+        <div class="home-section-header">
+          <h2 class="home-section-title">{messages.homeToolsHeading}</h2>
+          <div class="home-filter-pills" role="group" aria-label={messages.homeToolsHeading}>
+            {(
+              [
+                ['all', messages.catAll],
+                ['image', messages.catImage],
+                ['utility', messages.catUtility],
+              ] as const
+            ).map(([key, label]) => (
+              <button
+                key={key}
+                type="button"
+                class={`filter-pill ${category === key ? 'active' : ''}`}
+                aria-pressed={category === key}
+                onClick={() => setCategory(key)}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        </div>
         <div class="home-grid">
-          {tools.map((tool) => {
+          {filteredTools.map((tool) => {
             const Icon = tool.icon;
             const isPinned = favoriteIds.includes(tool.id);
             return (
-              <div key={tool.id} class="card home-tool-card">
+              <div
+                key={tool.id}
+                class="card home-tool-card home-tool-card-clickable"
+                onClick={() => onSelectTool(tool.id)}
+              >
                 <div class="home-tool-head">
                   <div class="home-tool-icon">
                     <Icon size={20} />
@@ -60,7 +89,10 @@ export function Home({
                   <button
                     type="button"
                     class={`btn btn-sm fav-head-pin-btn ${isPinned ? 'active' : ''}`}
-                    onClick={() => onToggleFavorite(tool.id)}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onToggleFavorite(tool.id);
+                    }}
                     title={isPinned ? messages.favUnpin : messages.favPin}
                     aria-label={isPinned ? messages.favUnpin : messages.favPin}
                     aria-pressed={isPinned}
@@ -73,7 +105,10 @@ export function Home({
                   <button
                     type="button"
                     class="btn btn-primary btn-sm"
-                    onClick={() => onSelectTool(tool.id)}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onSelectTool(tool.id);
+                    }}
                   >
                     {messages.homeOpenTool}
                   </button>
@@ -81,6 +116,7 @@ export function Home({
                     type="button"
                     class="btn btn-sm"
                     onClick={(e) => {
+                      e.stopPropagation();
                       lastTriggerRef.current = e.currentTarget;
                       setDemoMissing(false);
                       setDemoTool(tool);

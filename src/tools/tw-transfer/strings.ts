@@ -65,6 +65,7 @@ export interface TwTransferStrings {
   moveUp: string;
   moveDown: string;
   qrModalHint: string;
+  sharePrivacyHint: string;
 }
 
 const ZH: TwTransferStrings = {
@@ -132,6 +133,7 @@ const ZH: TwTransferStrings = {
   moveUp: '上移',
   moveDown: '下移',
   qrModalHint: '請開啟銀行 App 掃描此 QR Code',
+  sharePrivacyHint: '分享連結內含所勾選的帳號與備註資料，請僅傳送給信任的對象。',
 };
 
 const EN: TwTransferStrings = {
@@ -199,6 +201,7 @@ const EN: TwTransferStrings = {
   moveUp: 'Move up',
   moveDown: 'Move down',
   qrModalHint: 'Scan this QR Code with your banking app',
+  sharePrivacyHint: 'Share links embed the selected account details in the URL—only send to trusted recipients.',
 };
 
 export function getTwTransferStrings(locale: Locale): TwTransferStrings {

@@ -60,6 +60,9 @@ export interface Messages {
   homeAboutHeading: string;
   homeOpenTool: string;
   homeDemoBtn: string;
+  catAll: string;
+  catImage: string;
+  catUtility: string;
   closeModal: string;
   homeFeature1Title: string;
   homeFeature1Desc: string;
@@ -91,6 +94,7 @@ export interface Messages {
   presetSaved: (name: string) => string;
   presetApplied: (name: string) => string;
   presetDeleteTitle: string;
+  presetManage: string;
   wmTabContent: string;
   wmTabLayout: string;
   wmTabExport: string;
@@ -123,6 +127,7 @@ export interface Messages {
   wmQualityLabel: string;
   addImages: string;
   clearAll: string;
+  removeImage: string;
   cropImage: string;
   cropTitle: string;
   cropFree: string;
@@ -140,6 +145,10 @@ export interface Messages {
   cmpDesc: string;
   cmpSummary: (count: number, before: string, after: string) => string;
   cmpProcessing: string;
+  cmpPngHint: string;
+  cmpPreviewTitle: string;
+  cmpOriginal: string;
+  cmpCompressed: string;
   pdfMergeName: string;
   pdfMergeDesc: string;
   pdfMergeDemoCaption: string;
@@ -196,6 +205,9 @@ const ZH_HANT: Messages = {
   homeAboutHeading: '關於 S-Toolbox',
   homeOpenTool: '開啟工具 →',
   homeDemoBtn: '操作示範',
+  catAll: '全部',
+  catImage: '圖片處理',
+  catUtility: '實用工具',
   closeModal: '關閉',
   homeFeature1Title: '零上傳隱私防護',
   homeFeature1Desc: '所有檔案僅於本機處理、零上傳延遲，圖片輸出自動清除 EXIF 拍攝與 GPS 資訊。',
@@ -227,6 +239,7 @@ const ZH_HANT: Messages = {
   presetSaved: (name) => `已儲存範本「${name}」`,
   presetApplied: (name) => `已套用「${name}」`,
   presetDeleteTitle: '刪除範本',
+  presetManage: '管理範本',
   wmTabContent: '範本與內容',
   wmTabLayout: '排版位置',
   wmTabExport: '匯出設定',
@@ -259,6 +272,7 @@ const ZH_HANT: Messages = {
   wmQualityLabel: '畫質',
   addImages: '+ 新增圖片',
   clearAll: '清空',
+  removeImage: '移除此圖片',
   cropImage: '裁切圖片',
   cropTitle: '裁切圖片範圍',
   cropFree: '自由比例',
@@ -276,6 +290,10 @@ const ZH_HANT: Messages = {
   cmpDesc: '將手機大圖快速縮小尺寸並壓縮體積，自動清除 EXIF 隱私資訊',
   cmpSummary: (count, before, after) => `共 ${count} 張 · ${before} → ${after}`,
   cmpProcessing: '處理中...',
+  cmpPngHint: 'PNG 為無損格式，若需縮小檔案體積請調整上方「最大邊長」或改用 WebP / JPEG。',
+  cmpPreviewTitle: '壓縮前後對比',
+  cmpOriginal: '原圖',
+  cmpCompressed: '壓縮後',
   pdfMergeName: '合併 PDF',
   pdfMergeDesc: '純前端無損合併多個 PDF 檔案，支援調整順序後直接下載，絕不上傳伺服器',
   pdfMergeDemoCaption: '拖放多個 PDF → 上下調整合併順序 → 一鍵在本地無損合併並下載',
@@ -332,6 +350,9 @@ const EN: Messages = {
   homeAboutHeading: 'About S-Toolbox',
   homeOpenTool: 'Open Tool →',
   homeDemoBtn: 'Demo',
+  catAll: 'All',
+  catImage: 'Images',
+  catUtility: 'Utilities',
   closeModal: 'Close',
   homeFeature1Title: 'Zero-Upload Privacy',
   homeFeature1Desc: 'Instant local processing with zero upload delay and automatic EXIF metadata stripping.',
@@ -363,6 +384,7 @@ const EN: Messages = {
   presetSaved: (name) => `Saved preset "${name}"`,
   presetApplied: (name) => `Applied "${name}"`,
   presetDeleteTitle: 'Delete preset',
+  presetManage: 'Manage Presets',
   wmTabContent: 'Content',
   wmTabLayout: 'Layout',
   wmTabExport: 'Export',
@@ -395,6 +417,7 @@ const EN: Messages = {
   wmQualityLabel: 'Quality',
   addImages: '+ Add Images',
   clearAll: 'Clear',
+  removeImage: 'Remove image',
   cropImage: 'Crop',
   cropTitle: 'Crop Image',
   cropFree: 'Free',
@@ -412,6 +435,10 @@ const EN: Messages = {
   cmpDesc: 'Quickly downscale large photos and shrink file size locally with EXIF stripped',
   cmpSummary: (count, before, after) => `${count} file(s) · ${before} → ${after}`,
   cmpProcessing: 'Processing...',
+  cmpPngHint: 'PNG is lossless. To reduce file size, adjust "Max Edge" above or switch to WebP / JPEG.',
+  cmpPreviewTitle: 'Before & After Comparison',
+  cmpOriginal: 'Original',
+  cmpCompressed: 'Compressed',
   pdfMergeName: 'Merge PDF',
   pdfMergeDesc: 'Losslessly merge multiple PDFs locally in your browser with zero uploads',
   pdfMergeDemoCaption: 'Drop multiple PDFs → Reorder files → Merge & download locally in one click',

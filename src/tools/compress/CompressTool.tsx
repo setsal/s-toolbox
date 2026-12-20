@@ -16,6 +16,7 @@ import { createZipBlob } from '../../core/zip';
 import { DropZone } from '../../shell/DropZone';
 import { CopyIcon, DownloadIcon } from '../../shell/Icons';
 import { RangeControl } from '../../shell/RangeControl';
+import { Toast } from '../../shell/Toast';
 
 interface CompressItem {
   id: string;
@@ -39,9 +40,41 @@ export function CompressTool({ messages }: { messages: Messages }) {
   const [quality, setQuality] = useState<number>(0.82);
   const [processing, setProcessing] = useState(false);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
+  const [previewModal, setPreviewModal] = useState<{ item: CompressItem; outUrl: string } | null>(null);
 
   const addInputRef = useRef<HTMLInputElement>(null);
+  const previewCloseRef = useRef<HTMLButtonElement>(null);
   const runIdRef = useRef(0);
+
+  useEffect(() => {
+    if (!previewModal) return;
+    const prevFocus = document.activeElement as HTMLElement | null;
+    previewCloseRef.current?.focus();
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        URL.revokeObjectURL(previewModal.outUrl);
+        setPreviewModal(null);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      prevFocus?.focus();
+    };
+  }, [previewModal]);
+
+  const openPreview = (item: CompressItem) => {
+    if (!item.outBlob) return;
+    const outUrl = URL.createObjectURL(item.outBlob);
+    setPreviewModal({ item, outUrl });
+  };
+
+  const closePreview = () => {
+    if (previewModal) {
+      URL.revokeObjectURL(previewModal.outUrl);
+      setPreviewModal(null);
+    }
+  };
 
   const showStatus = useCallback((msg: string) => {
     setStatusMsg(msg);
@@ -171,51 +204,74 @@ export function CompressTool({ messages }: { messages: Messages }) {
   const totalOut = items.reduce((sum, i) => sum + (i.outBlob?.size ?? i.origSize), 0);
 
   return (
-    <div class="cmp-layout">
-      <div class="card cmp-controls">
-        <div class="field">
-          <label class="field-label" htmlFor="cmp-max-edge">{messages.wmMaxEdgeLabel}</label>
-          <select
-            id="cmp-max-edge"
-            class="select"
-            value={maxEdge}
-            onChange={(e) => setMaxEdge(parseInt(e.currentTarget.value, 10))}
-          >
-            {MAX_EDGE_OPTIONS.map((val) => (
-              <option key={val} value={val}>
-                {val === 0 ? messages.maxEdgeOriginal : `${val} px`}
-              </option>
-            ))}
-          </select>
-        </div>
+    <>
+      <Toast message={statusMsg} />
+      <div class="cmp-layout">
+        <div class="card cmp-controls">
+          <div class="field">
+            <label class="field-label" htmlFor="cmp-max-edge">{messages.wmMaxEdgeLabel}</label>
+            <select
+              id="cmp-max-edge"
+              class="select"
+              value={maxEdge}
+              onChange={(e) => setMaxEdge(parseInt(e.currentTarget.value, 10))}
+            >
+              {MAX_EDGE_OPTIONS.map((val) => (
+                <option key={val} value={val}>
+                  {val === 0 ? messages.maxEdgeOriginal : `${val} px`}
+                </option>
+              ))}
+            </select>
+          </div>
 
-        <div class="field">
-          <label class="field-label" htmlFor="cmp-format">{messages.wmExportFormatLabel}</label>
-          <select
-            id="cmp-format"
-            class="select"
-            value={format}
-            onChange={(e) => setFormat(e.currentTarget.value as ExportFormat)}
-          >
-            <option value="image/webp">WebP</option>
-            <option value="image/jpeg">JPEG</option>
-            <option value="image/png">{messages.wmFormatPng}</option>
-          </select>
-        </div>
+          <div class="field">
+            <label class="field-label" htmlFor="cmp-format">{messages.wmExportFormatLabel}</label>
+            <select
+              id="cmp-format"
+              class="select"
+              value={format}
+              onChange={(e) => setFormat(e.currentTarget.value as ExportFormat)}
+            >
+              <option value="image/webp">WebP</option>
+              <option value="image/jpeg">JPEG</option>
+              <option value="image/png">{messages.wmFormatPng}</option>
+            </select>
+          </div>
 
-        {format !== 'image/png' && (
-          <RangeControl
-            id="cmp-quality"
-            label={messages.wmQualityLabel}
-            valueText={`${Math.round(quality * 100)}%`}
-            min={0.5}
-            max={1}
-            step={0.02}
-            value={quality}
-            onChange={(val) => setQuality(val)}
-          />
-        )}
-      </div>
+          {format !== 'image/png' ? (
+            <RangeControl
+              id="cmp-quality"
+              label={messages.wmQualityLabel}
+              valueText={`${Math.round(quality * 100)}%`}
+              min={0.5}
+              max={1}
+              step={0.02}
+              value={quality}
+              onChange={(val) => setQuality(val)}
+            />
+          ) : (
+            <div class="field-hint">{messages.cmpPngHint}</div>
+          )}
+
+          <div class="cmp-controls-cta">
+            <button
+              type="button"
+              class="btn btn-primary"
+              style={{ width: '100%' }}
+              disabled={processing || items.some((i) => !i.outBlob)}
+              onClick={() =>
+                items.length === 1 ? handleDownloadItem(items[0]) : handleBatchZip()
+              }
+            >
+              <DownloadIcon size={15} />
+              <span>
+                {items.length === 1
+                  ? messages.downloadImage
+                  : messages.batchDownload(items.length)}
+              </span>
+            </button>
+          </div>
+        </div>
 
       <div class="cmp-stage">
         <div class="card cmp-toolbar">
@@ -243,11 +299,6 @@ export function CompressTool({ messages }: { messages: Messages }) {
                 ? messages.cmpProcessing
                 : messages.cmpSummary(items.length, formatBytes(totalOrig), formatBytes(totalOut))}
             </span>
-            {statusMsg && (
-              <span style={{ fontSize: '12px', color: 'var(--success)', fontWeight: 500 }}>
-                {statusMsg}
-              </span>
-            )}
           </div>
 
           {items.length > 1 && (
@@ -272,7 +323,16 @@ export function CompressTool({ messages }: { messages: Messages }) {
                 : null;
             return (
               <div key={item.id} class="card cmp-row">
-                <img src={item.previewUrl} alt={item.name} class="cmp-thumb" />
+                <button
+                  type="button"
+                  class="cmp-thumb-btn"
+                  disabled={!item.outBlob}
+                  onClick={() => openPreview(item)}
+                  title={messages.cmpPreviewTitle}
+                  aria-label={`${messages.cmpPreviewTitle}: ${item.name}`}
+                >
+                  <img src={item.previewUrl} alt={item.name} class="cmp-thumb" />
+                </button>
                 <div class="cmp-info">
                   <div class="cmp-name" title={item.name}>{item.name}</div>
                   <div class="cmp-meta tabular-nums">
@@ -316,7 +376,8 @@ export function CompressTool({ messages }: { messages: Messages }) {
                     type="button"
                     class="btn btn-sm"
                     onClick={() => removeItem(item.id)}
-                    aria-label={messages.clearAll}
+                    title={messages.removeImage}
+                    aria-label={`${messages.removeImage}: ${item.name}`}
                   >
                     ×
                   </button>
@@ -326,6 +387,46 @@ export function CompressTool({ messages }: { messages: Messages }) {
           })}
         </div>
       </div>
-    </div>
+      </div>
+
+      {previewModal && (
+        <div
+          class="modal-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-label={messages.cmpPreviewTitle}
+          onClick={(e) => {
+            if (e.target === e.currentTarget) closePreview();
+          }}
+        >
+          <div class="card modal-dialog" style={{ maxWidth: '820px' }}>
+            <div class="modal-header">
+              <div class="modal-title">
+                {messages.cmpPreviewTitle} — {previewModal.item.name}
+              </div>
+              <button ref={previewCloseRef} type="button" class="btn btn-sm" onClick={closePreview}>
+                {messages.closeModal}
+              </button>
+            </div>
+            <div class="cmp-compare-grid">
+              <div class="cmp-compare-pane">
+                <div class="cmp-compare-label">
+                  {messages.cmpOriginal} · {previewModal.item.origWidth}×{previewModal.item.origHeight} (
+                  {formatBytes(previewModal.item.origSize)})
+                </div>
+                <img src={previewModal.item.previewUrl} alt={messages.cmpOriginal} class="cmp-compare-img" />
+              </div>
+              <div class="cmp-compare-pane">
+                <div class="cmp-compare-label">
+                  {messages.cmpCompressed} · {previewModal.item.outWidth}×{previewModal.item.outHeight} (
+                  {formatBytes(previewModal.item.outBlob?.size ?? 0)})
+                </div>
+                <img src={previewModal.outUrl} alt={messages.cmpCompressed} class="cmp-compare-img" />
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+    </>
   );
 }

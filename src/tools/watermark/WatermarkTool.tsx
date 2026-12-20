@@ -58,6 +58,7 @@ export function WatermarkTool({ messages }: { messages: Messages }) {
     loadLocalJson<WatermarkPreset[]>(PRESETS_KEY, [])
   );
   const [presetName, setPresetName] = useState('');
+  const [presetsOpen, setPresetsOpen] = useState(false);
   const [logoImg, setLogoImg] = useState<HTMLImageElement | null>(null);
   const [statusMsg, setStatusMsg] = useState<{ text: string; type: 'success' | 'error' } | null>(null);
   const [busy, setBusy] = useState(false);
@@ -365,7 +366,17 @@ export function WatermarkTool({ messages }: { messages: Messages }) {
         {/* 1. Local Presets */}
         <div class="wm-section" data-mobile-hidden={mobileTab !== 'content'}>
           <div class="field">
-            <label class="field-label" htmlFor="wm-preset-name">{messages.presetsTitle}</label>
+            <div class="field-row">
+              <label class="field-label" htmlFor="wm-preset-name">{messages.presetsTitle}</label>
+              <button
+                type="button"
+                class={`btn btn-sm wm-collapse-btn ${presetsOpen ? 'active' : ''}`}
+                aria-expanded={presetsOpen}
+                onClick={() => setPresetsOpen((prev) => !prev)}
+              >
+                {messages.presetManage}
+              </button>
+            </div>
             {presets.length > 0 && (
               <div class="preset-list">
                 {presets.map((p) => (
@@ -380,62 +391,68 @@ export function WatermarkTool({ messages }: { messages: Messages }) {
                     >
                       {p.name}
                     </button>
-                    <button
-                      type="button"
-                      class="preset-chip-del"
-                      onClick={() => handleDeletePreset(p.id)}
-                      title={messages.presetDeleteTitle}
-                      aria-label={`${messages.presetDeleteTitle}: ${p.name}`}
-                    >
-                      ×
-                    </button>
+                    {presetsOpen && (
+                      <button
+                        type="button"
+                        class="preset-chip-del"
+                        onClick={() => handleDeletePreset(p.id)}
+                        title={messages.presetDeleteTitle}
+                        aria-label={`${messages.presetDeleteTitle}: ${p.name}`}
+                      >
+                        ×
+                      </button>
+                    )}
                   </div>
                 ))}
               </div>
             )}
-            <div style={{ display: 'flex', gap: '6px' }}>
-              <input
-                id="wm-preset-name"
-                type="text"
-                class="input"
-                placeholder={messages.presetPlaceholder}
-                value={presetName}
-                onInput={(e) => setPresetName(e.currentTarget.value)}
-              />
-              <button type="button" class="btn btn-sm" onClick={handleSavePreset}>
-                {messages.presetSave}
-              </button>
-            </div>
-            <div style={{ display: 'flex', gap: '6px' }}>
-              <input
-                ref={presetImportRef}
-                type="file"
-                accept="application/json,.json"
-                hidden
-                onChange={(e) => {
-                  const file = e.currentTarget.files?.[0];
-                  if (file) handleImportPresets(file);
-                  e.currentTarget.value = '';
-                }}
-              />
-              <button
-                type="button"
-                class="btn btn-sm"
-                style={{ flex: 1 }}
-                disabled={presets.length === 0}
-                onClick={handleExportPresets}
-              >
-                {messages.presetExport}
-              </button>
-              <button
-                type="button"
-                class="btn btn-sm"
-                style={{ flex: 1 }}
-                onClick={() => presetImportRef.current?.click()}
-              >
-                {messages.presetImport}
-              </button>
-            </div>
+            {presetsOpen && (
+              <div class="wm-preset-manager">
+                <div style={{ display: 'flex', gap: '6px' }}>
+                  <input
+                    id="wm-preset-name"
+                    type="text"
+                    class="input"
+                    placeholder={messages.presetPlaceholder}
+                    value={presetName}
+                    onInput={(e) => setPresetName(e.currentTarget.value)}
+                  />
+                  <button type="button" class="btn btn-sm" onClick={handleSavePreset}>
+                    {messages.presetSave}
+                  </button>
+                </div>
+                <div style={{ display: 'flex', gap: '6px' }}>
+                  <input
+                    ref={presetImportRef}
+                    type="file"
+                    accept="application/json,.json"
+                    hidden
+                    onChange={(e) => {
+                      const file = e.currentTarget.files?.[0];
+                      if (file) handleImportPresets(file);
+                      e.currentTarget.value = '';
+                    }}
+                  />
+                  <button
+                    type="button"
+                    class="btn btn-sm"
+                    style={{ flex: 1 }}
+                    disabled={presets.length === 0}
+                    onClick={handleExportPresets}
+                  >
+                    {messages.presetExport}
+                  </button>
+                  <button
+                    type="button"
+                    class="btn btn-sm"
+                    style={{ flex: 1 }}
+                    onClick={() => presetImportRef.current?.click()}
+                  >
+                    {messages.presetImport}
+                  </button>
+                </div>
+              </div>
+            )}
           </div>
         </div>
 
