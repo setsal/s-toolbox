@@ -37,6 +37,8 @@ export interface WatermarkConfig {
   tileSpacingPct: number;
   exportFormat: ExportFormat;
   exportQuality: number; // 0.5 - 1
+  /** Max longest edge on export (0 = original size) */
+  maxEdge: number;
 }
 
 export interface WatermarkPreset {
@@ -63,4 +65,5 @@ export const DEFAULT_WATERMARK_CONFIG: WatermarkConfig = {
   tileSpacingPct: 28,
   exportFormat: 'image/png',
   exportQuality: 0.92,
+  maxEdge: 0,
 };

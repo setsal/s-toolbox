@@ -18,6 +18,7 @@ import { Layout } from './shell/Layout';
 
 // Register built-in tools
 import './tools/watermark';
+import './tools/compress';
 
 const THEME_CYCLE: ThemePreference[] = ['system', 'light', 'dark'];
 

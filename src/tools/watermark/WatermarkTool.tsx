@@ -6,6 +6,7 @@ import {
   downloadBlob,
   getExtensionForFormat,
   loadImageFromFile,
+  renderResizedCanvas,
   stripFileExtension,
   type ExportFormat,
 } from '../../core/image-pipeline';
@@ -260,11 +261,14 @@ export function WatermarkTool({ messages }: { messages: Messages }) {
     }
   };
 
+  const getExportCanvas = (sourceCanvas: HTMLCanvasElement): HTMLCanvasElement =>
+    config.maxEdge > 0 ? renderResizedCanvas(sourceCanvas, config.maxEdge) : sourceCanvas;
+
   const handleCopyClipboard = async () => {
     if (!canvasRef.current) return;
     try {
       setBusy(true);
-      await copyCanvasToClipboard(canvasRef.current);
+      await copyCanvasToClipboard(getExportCanvas(canvasRef.current));
       showStatus(messages.copiedMsg);
     } catch (err) {
       showStatus(err instanceof Error ? err.message : messages.copyFailedMsg, 'error');
@@ -277,7 +281,8 @@ export function WatermarkTool({ messages }: { messages: Messages }) {
     if (!activeImage || !canvasRef.current) return;
     try {
       setBusy(true);
-      const blob = await canvasToBlob(canvasRef.current, config.exportFormat, config.exportQuality);
+      const outCanvas = getExportCanvas(canvasRef.current);
+      const blob = await canvasToBlob(outCanvas, config.exportFormat, config.exportQuality);
       const ext = getExtensionForFormat(config.exportFormat);
       const base = stripFileExtension(activeImage.name);
       downloadBlob(blob, `${base}-watermarked.${ext}`);
@@ -294,7 +299,7 @@ export function WatermarkTool({ messages }: { messages: Messages }) {
       const ext = getExtensionForFormat(config.exportFormat);
       const entries = [];
       for (const item of images) {
-        const offscreen = renderWatermarkedCanvas(item.img, config, logoImg);
+        const offscreen = getExportCanvas(renderWatermarkedCanvas(item.img, config, logoImg));
         const blob = await canvasToBlob(offscreen, config.exportFormat, config.exportQuality);
         const data = new Uint8Array(await blob.arrayBuffer());
         entries.push({
@@ -662,6 +667,21 @@ export function WatermarkTool({ messages }: { messages: Messages }) {
 
         {/* 4. Export Settings */}
         <div class="wm-section">
+          <div class="field">
+            <label class="field-label" htmlFor="wm-max-edge">{messages.wmMaxEdgeLabel}</label>
+            <select
+              id="wm-max-edge"
+              class="select"
+              value={config.maxEdge ?? 0}
+              onChange={(e) => updateConfig('maxEdge', parseInt(e.currentTarget.value, 10))}
+            >
+              <option value={0}>{messages.maxEdgeOriginal}</option>
+              <option value={2048}>2048 px</option>
+              <option value={1920}>1920 px</option>
+              <option value={1600}>1600 px</option>
+              <option value={1280}>1280 px</option>
+            </select>
+          </div>
           <div class="field-row">
             <div class="field" style={{ flex: 1 }}>
               <label class="field-label" htmlFor="wm-export-format">{messages.wmExportFormatLabel}</label>

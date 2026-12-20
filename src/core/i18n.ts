@@ -97,6 +97,8 @@ export interface Messages {
   wmMarginLabel: string;
   wmTileSpacingLabel: string;
   wmExportFormatLabel: string;
+  wmMaxEdgeLabel: string;
+  maxEdgeOriginal: string;
   wmFormatPng: string;
   wmQualityLabel: string;
   addImages: string;
@@ -114,6 +116,10 @@ export interface Messages {
   downloadedMsg: string;
   batchDownload: (count: number) => string;
   batchDownloadedMsg: (count: number) => string;
+  cmpName: string;
+  cmpDesc: string;
+  cmpSummary: (count: number, before: string, after: string) => string;
+  cmpProcessing: string;
 }
 
 const ZH_HANT: Messages = {
@@ -186,6 +192,8 @@ const ZH_HANT: Messages = {
   wmMarginLabel: '邊距',
   wmTileSpacingLabel: '平鋪間距',
   wmExportFormatLabel: '匯出格式',
+  wmMaxEdgeLabel: '最大邊長',
+  maxEdgeOriginal: '原圖尺寸',
   wmFormatPng: 'PNG (無損)',
   wmQualityLabel: '畫質',
   addImages: '+ 新增圖片',
@@ -203,6 +211,10 @@ const ZH_HANT: Messages = {
   downloadedMsg: '已下載圖片（已清除 EXIF）',
   batchDownload: (count) => `批次打包 (${count})`,
   batchDownloadedMsg: (count) => `已打包下載 ${count} 張圖片`,
+  cmpName: '圖片壓縮與縮放',
+  cmpDesc: '將手機大圖快速縮小尺寸並壓縮體積，自動清除 EXIF 隱私資訊',
+  cmpSummary: (count, before, after) => `共 ${count} 張 · ${before} → ${after}`,
+  cmpProcessing: '處理中...',
 };
 
 const EN: Messages = {
@@ -275,6 +287,8 @@ const EN: Messages = {
   wmMarginLabel: 'Margin',
   wmTileSpacingLabel: 'Tile Spacing',
   wmExportFormatLabel: 'Export Format',
+  wmMaxEdgeLabel: 'Max Edge',
+  maxEdgeOriginal: 'Original',
   wmFormatPng: 'PNG (Lossless)',
   wmQualityLabel: 'Quality',
   addImages: '+ Add Images',
@@ -292,6 +306,10 @@ const EN: Messages = {
   downloadedMsg: 'Downloaded (EXIF stripped)',
   batchDownload: (count) => `Batch ZIP (${count})`,
   batchDownloadedMsg: (count) => `Downloaded ${count} images as ZIP`,
+  cmpName: 'Compress & Resize',
+  cmpDesc: 'Quickly downscale large photos and shrink file size locally with EXIF stripped',
+  cmpSummary: (count, before, after) => `${count} file(s) · ${before} → ${after}`,
+  cmpProcessing: 'Processing...',
 };
 
 export const MESSAGES: Record<Locale, Messages> = {
