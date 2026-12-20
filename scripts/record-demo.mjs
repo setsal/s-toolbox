@@ -155,29 +155,32 @@ async function createSamplePhoto(browser, outPath, width = 960, height = 600) {
   await page.close();
 }
 
-function convertWebmToGif(rawVideoPath, outputGifPath, tmpDir) {
-  const palettePath = path.join(tmpDir, `palette-${path.basename(outputGifPath, '.gif')}.png`);
-  execFileSync(
-    'ffmpeg',
-    ['-y', '-i', rawVideoPath, '-vf', 'fps=10,scale=760:-1:flags=lanczos,palettegen=stats_mode=diff', palettePath],
-    { stdio: 'ignore' }
-  );
+function convertWebmToWebp(rawVideoPath, outputWebpPath) {
   execFileSync(
     'ffmpeg',
     [
       '-y',
       '-i',
       rawVideoPath,
-      '-i',
-      palettePath,
-      '-lavfi',
-      'fps=10,scale=760:-1:flags=lanczos[x];[x][1:v]paletteuse=dither=bayer:bayer_scale=3:diff_mode=rectangle',
-      outputGifPath,
+      '-vf',
+      'fps=12,scale=760:-1:flags=lanczos',
+      '-c:v',
+      'libwebp',
+      '-lossless',
+      '0',
+      '-compression_level',
+      '4',
+      '-q:v',
+      '82',
+      '-loop',
+      '0',
+      '-an',
+      outputWebpPath,
     ],
     { stdio: 'ignore' }
   );
-  const sizeKb = (fs.statSync(outputGifPath).size / 1024).toFixed(1);
-  console.log(`Generated ${outputGifPath} (${sizeKb} KB)`);
+  const sizeKb = (fs.statSync(outputWebpPath).size / 1024).toFixed(1);
+  console.log(`Generated ${outputWebpPath} (${sizeKb} KB)`);
 }
 
 async function recordWatermarkDemo(browser, tmpDir) {
@@ -233,7 +236,7 @@ async function recordWatermarkDemo(browser, tmpDir) {
   if (!rawVideoPath || !fs.existsSync(rawVideoPath)) {
     throw new Error('Playwright did not produce a watermark demo video');
   }
-  convertWebmToGif(rawVideoPath, path.join(PUBLIC_DIR, 'demo-watermark.gif'), tmpDir);
+  convertWebmToWebp(rawVideoPath, path.join(PUBLIC_DIR, 'demo-watermark.webp'));
 }
 
 async function recordCompressDemo(browser, tmpDir) {
@@ -279,7 +282,7 @@ async function recordCompressDemo(browser, tmpDir) {
   if (!rawVideoPath || !fs.existsSync(rawVideoPath)) {
     throw new Error('Playwright did not produce a compress demo video');
   }
-  convertWebmToGif(rawVideoPath, path.join(PUBLIC_DIR, 'demo-compress.gif'), tmpDir);
+  convertWebmToWebp(rawVideoPath, path.join(PUBLIC_DIR, 'demo-compress.webp'));
 }
 
 async function createSamplePdf(outPath, title, pageCount) {
@@ -343,7 +346,7 @@ async function recordPdfMergeDemo(browser, tmpDir) {
   if (!rawVideoPath || !fs.existsSync(rawVideoPath)) {
     throw new Error('Playwright did not produce a pdf-merge demo video');
   }
-  convertWebmToGif(rawVideoPath, path.join(PUBLIC_DIR, 'demo-pdf-merge.gif'), tmpDir);
+  convertWebmToWebp(rawVideoPath, path.join(PUBLIC_DIR, 'demo-pdf-merge.webp'));
 }
 
 async function recordTwTransferDemo(browser, tmpDir) {
@@ -406,7 +409,7 @@ async function recordTwTransferDemo(browser, tmpDir) {
   if (!rawVideoPath || !fs.existsSync(rawVideoPath)) {
     throw new Error('Playwright did not produce a tw-transfer demo video');
   }
-  convertWebmToGif(rawVideoPath, path.join(PUBLIC_DIR, 'demo-tw-transfer.gif'), tmpDir);
+  convertWebmToWebp(rawVideoPath, path.join(PUBLIC_DIR, 'demo-tw-transfer.webp'));
 }
 
 async function main() {

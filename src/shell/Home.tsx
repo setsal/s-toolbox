@@ -153,7 +153,7 @@ export function Home({
             <p class="home-tool-desc">{demoTool.getDescription(messages)}</p>
             {!demoMissing ? (
               <img
-                src={`/demo-${demoTool.id}.gif`}
+                src={`/demo-${demoTool.id}.webp`}
                 alt={messages.homeDemoTitle}
                 class="home-demo-media"
                 onError={() => setDemoMissing(true)}
