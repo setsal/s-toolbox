@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import type { Messages } from '../core/i18n';
 import type { ToolboxPlugin } from '../core/registry';
-import { ShieldIcon } from './Icons';
+import { LayersIcon, ShieldIcon, ZapIcon } from './Icons';
 
 interface HomeProps {
   tools: readonly ToolboxPlugin[];
@@ -12,15 +12,26 @@ interface HomeProps {
 export function Home({ tools, messages, onSelectTool }: HomeProps) {
   const [demoTool, setDemoTool] = useState<ToolboxPlugin | null>(null);
   const [demoMissing, setDemoMissing] = useState(false);
+  const closeBtnRef = useRef<HTMLButtonElement>(null);
+  const lastTriggerRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     if (!demoTool) return;
+    closeBtnRef.current?.focus();
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setDemoTool(null);
+      if (e.key === 'Escape') {
+        setDemoTool(null);
+        lastTriggerRef.current?.focus();
+      }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [demoTool]);
+
+  const closeModal = () => {
+    setDemoTool(null);
+    lastTriggerRef.current?.focus();
+  };
 
   return (
     <div class="home-page">
@@ -39,7 +50,7 @@ export function Home({ tools, messages, onSelectTool }: HomeProps) {
                   <div class="home-tool-name">{tool.getName(messages)}</div>
                 </div>
                 <p class="home-tool-desc">{tool.getDescription(messages)}</p>
-                <div style={{ display: 'flex', gap: '8px', marginTop: 'auto', paddingTop: '6px' }}>
+                <div class="home-tool-actions">
                   <button
                     type="button"
                     class="btn btn-primary btn-sm"
@@ -50,7 +61,8 @@ export function Home({ tools, messages, onSelectTool }: HomeProps) {
                   <button
                     type="button"
                     class="btn btn-sm"
-                    onClick={() => {
+                    onClick={(e) => {
+                      lastTriggerRef.current = e.currentTarget;
                       setDemoMissing(false);
                       setDemoTool(tool);
                     }}
@@ -67,26 +79,35 @@ export function Home({ tools, messages, onSelectTool }: HomeProps) {
       {/* 2. About S-Toolbox & Core Principles below */}
       <section class="home-section">
         <h2 class="home-section-title">{messages.homeAboutHeading}</h2>
-        <div class="card" style={{ padding: '20px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
+        <div class="card home-about-card">
           <div class="privacy-badge" style={{ width: 'fit-content' }}>
             <ShieldIcon size={14} />
             <span>{messages.privacyBadge}</span>
           </div>
-          <h3 class="home-title" style={{ fontSize: '20px' }}>{messages.homeHeroTitle}</h3>
+          <h3 class="home-about-title">{messages.homeHeroTitle}</h3>
           <p class="home-subtitle">{messages.homeHeroSubtitle}</p>
         </div>
 
         <div class="home-features">
           <div class="card home-feature-card">
-            <div class="home-feature-title">{messages.homeFeature1Title}</div>
+            <div class="home-feature-head">
+              <ShieldIcon size={16} />
+              <div class="home-feature-title">{messages.homeFeature1Title}</div>
+            </div>
             <p class="home-feature-desc">{messages.homeFeature1Desc}</p>
           </div>
           <div class="card home-feature-card">
-            <div class="home-feature-title">{messages.homeFeature2Title}</div>
+            <div class="home-feature-head">
+              <ZapIcon size={16} />
+              <div class="home-feature-title">{messages.homeFeature2Title}</div>
+            </div>
             <p class="home-feature-desc">{messages.homeFeature2Desc}</p>
           </div>
           <div class="card home-feature-card">
-            <div class="home-feature-title">{messages.homeFeature3Title}</div>
+            <div class="home-feature-head">
+              <LayersIcon size={16} />
+              <div class="home-feature-title">{messages.homeFeature3Title}</div>
+            </div>
             <p class="home-feature-desc">{messages.homeFeature3Desc}</p>
           </div>
         </div>
@@ -98,20 +119,21 @@ export function Home({ tools, messages, onSelectTool }: HomeProps) {
           class="modal-backdrop"
           role="dialog"
           aria-modal="true"
-          aria-label={demoTool.getName(messages)}
+          aria-labelledby="demo-modal-title"
           onClick={(e) => {
-            if (e.target === e.currentTarget) setDemoTool(null);
+            if (e.target === e.currentTarget) closeModal();
           }}
         >
           <div class="card modal-dialog">
             <div class="modal-header">
-              <div class="modal-title">
+              <div id="demo-modal-title" class="modal-title">
                 {demoTool.getName(messages)} — {messages.homeDemoTitle}
               </div>
               <button
+                ref={closeBtnRef}
                 type="button"
                 class="btn btn-sm"
-                onClick={() => setDemoTool(null)}
+                onClick={closeModal}
               >
                 {messages.closeModal}
               </button>
@@ -130,7 +152,7 @@ export function Home({ tools, messages, onSelectTool }: HomeProps) {
               </div>
             )}
             <div class="home-demo-caption">{messages.homeDemoCaption}</div>
-            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px' }}>
+            <div class="modal-footer">
               <button
                 type="button"
                 class="btn btn-primary btn-sm"

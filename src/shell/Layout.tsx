@@ -51,7 +51,7 @@ export function Layout({
           </div>
         </button>
 
-        <div class="nav-list" role="navigation" aria-label={messages.navAriaLabel}>
+        <nav class="nav-list" aria-label={messages.navAriaLabel}>
           <button
             type="button"
             class={`nav-item ${activeToolId === 'home' ? 'active' : ''}`}
@@ -79,7 +79,7 @@ export function Layout({
               </button>
             );
           })}
-        </div>
+        </nav>
 
         <div class="sidebar-footer">
           <div class="privacy-badge" title={messages.privacyBadgeTitle}>
@@ -110,13 +110,13 @@ export function Layout({
       <main class="main-area">
         <header class="topbar">
           <div>
-            <div class="topbar-title">
+            <h1 class="topbar-title" style={{ margin: 0 }}>
               {activeToolId === 'home'
                 ? messages.homeTitle
                 : activeTool
                   ? activeTool.getName(messages)
                   : 'S-Toolbox'}
-            </div>
+            </h1>
             {activeToolId === 'home' ? (
               <div class="topbar-desc">{messages.homeDesc}</div>
             ) : (

@@ -53,9 +53,13 @@ export function DropZone({
       class={`dropzone ${dragging ? 'dragging' : ''}`}
       role="button"
       tabIndex={0}
+      aria-label={title}
       onClick={() => inputRef.current?.click()}
       onKeyDown={(e) => {
-        if (e.key === 'Enter' || e.key === ' ') inputRef.current?.click();
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          inputRef.current?.click();
+        }
       }}
       onDragOver={(e) => {
         e.preventDefault();
@@ -77,9 +81,11 @@ export function DropZone({
           target.value = '';
         }}
       />
-      <UploadIcon size={30} />
-      <div style={{ fontWeight: 600 }}>{title}</div>
-      <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>{hint}</div>
+      <div class="dropzone-icon">
+        <UploadIcon size={26} />
+      </div>
+      <div class="dropzone-title">{title}</div>
+      <div class="dropzone-hint">{hint}</div>
     </div>
   );
 }

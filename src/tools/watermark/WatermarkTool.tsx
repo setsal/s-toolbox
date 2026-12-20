@@ -56,7 +56,7 @@ export function WatermarkTool({ messages }: { messages: Messages }) {
   );
   const [presetName, setPresetName] = useState('');
   const [logoImg, setLogoImg] = useState<HTMLImageElement | null>(null);
-  const [statusMsg, setStatusMsg] = useState<string | null>(null);
+  const [statusMsg, setStatusMsg] = useState<{ text: string; type: 'success' | 'error' } | null>(null);
   const [busy, setBusy] = useState(false);
 
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -85,10 +85,10 @@ export function WatermarkTool({ messages }: { messages: Messages }) {
     renderWatermarkedCanvas(activeImage.img, config, logoImg, canvasRef.current);
   }, [activeImage, config, logoImg]);
 
-  const showStatus = useCallback((msg: string) => {
-    setStatusMsg(msg);
+  const showStatus = useCallback((text: string, type: 'success' | 'error' = 'success') => {
+    setStatusMsg({ text, type });
     setTimeout(() => {
-      setStatusMsg((prev) => (prev === msg ? null : prev));
+      setStatusMsg((prev) => (prev?.text === text ? null : prev));
     }, 2600);
   }, []);
 
@@ -222,7 +222,7 @@ export function WatermarkTool({ messages }: { messages: Messages }) {
           : null;
 
       if (!rawList) {
-        showStatus(messages.presetImportError);
+        showStatus(messages.presetImportError, 'error');
         return;
       }
 
@@ -242,7 +242,7 @@ export function WatermarkTool({ messages }: { messages: Messages }) {
         }));
 
       if (valid.length === 0) {
-        showStatus(messages.presetImportError);
+        showStatus(messages.presetImportError, 'error');
         return;
       }
 
@@ -254,7 +254,7 @@ export function WatermarkTool({ messages }: { messages: Messages }) {
       saveLocalJson(PRESETS_KEY, merged);
       showStatus(messages.presetImported(valid.length));
     } catch {
-      showStatus(messages.presetImportError);
+      showStatus(messages.presetImportError, 'error');
     }
   };
 
@@ -265,7 +265,7 @@ export function WatermarkTool({ messages }: { messages: Messages }) {
       await copyCanvasToClipboard(canvasRef.current);
       showStatus(messages.copiedMsg);
     } catch (err) {
-      showStatus(err instanceof Error ? err.message : messages.copyFailedMsg);
+      showStatus(err instanceof Error ? err.message : messages.copyFailedMsg, 'error');
     } finally {
       setBusy(false);
     }
@@ -323,373 +323,382 @@ export function WatermarkTool({ messages }: { messages: Messages }) {
   return (
     <div class="wm-layout">
       <div class="card wm-controls">
-        {/* Local Presets */}
-        <div class="field">
-          <span class="field-label">{messages.presetsTitle}</span>
-          {presets.length > 0 && (
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
-              {presets.map((p) => (
-                <div
-                  key={p.id}
-                  style={{
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: '4px',
-                    background: 'var(--bg-muted)',
-                    borderRadius: '6px',
-                    padding: '3px 7px',
-                    fontSize: '12px',
-                  }}
-                >
-                  <button
-                    type="button"
-                    style={{ border: 'none', background: 'transparent', padding: 0 }}
-                    onClick={() => {
-                      setConfig(p.config);
-                      showStatus(messages.presetApplied(p.name));
-                    }}
-                  >
-                    {p.name}
-                  </button>
-                  <button
-                    type="button"
-                    style={{
-                      border: 'none',
-                      background: 'transparent',
-                      padding: '0 2px',
-                      color: 'var(--text-muted)',
-                    }}
-                    onClick={() => handleDeletePreset(p.id)}
-                    title={messages.presetDeleteTitle}
-                  >
-                    ×
-                  </button>
-                </div>
-              ))}
-            </div>
-          )}
-          <div style={{ display: 'flex', gap: '6px' }}>
-            <input
-              type="text"
-              class="input"
-              placeholder={messages.presetPlaceholder}
-              value={presetName}
-              onInput={(e) => setPresetName(e.currentTarget.value)}
-            />
-            <button type="button" class="btn btn-sm" onClick={handleSavePreset}>
-              {messages.presetSave}
-            </button>
-          </div>
-          <div style={{ display: 'flex', gap: '6px' }}>
-            <input
-              ref={presetImportRef}
-              type="file"
-              accept="application/json,.json"
-              hidden
-              onChange={(e) => {
-                const file = e.currentTarget.files?.[0];
-                if (file) handleImportPresets(file);
-                e.currentTarget.value = '';
-              }}
-            />
-            <button
-              type="button"
-              class="btn btn-sm"
-              style={{ flex: 1 }}
-              disabled={presets.length === 0}
-              onClick={handleExportPresets}
-            >
-              {messages.presetExport}
-            </button>
-            <button
-              type="button"
-              class="btn btn-sm"
-              style={{ flex: 1 }}
-              onClick={() => presetImportRef.current?.click()}
-            >
-              {messages.presetImport}
-            </button>
-          </div>
-        </div>
-
-        {/* Watermark Type */}
-        <div class="field">
-          <span class="field-label">{messages.wmTypeLabel}</span>
-          <div class="segmented">
-            <button
-              type="button"
-              class={config.kind === 'text' ? 'active' : ''}
-              onClick={() => updateConfig('kind', 'text')}
-            >
-              {messages.wmTypeText}
-            </button>
-            <button
-              type="button"
-              class={config.kind === 'image' ? 'active' : ''}
-              onClick={() => updateConfig('kind', 'image')}
-            >
-              {messages.wmTypeImage}
-            </button>
-          </div>
-        </div>
-
-        {config.kind === 'text' ? (
-          <>
-            <div class="field">
-              <span class="field-label">{messages.wmTextLabel}</span>
+        {/* 1. Local Presets */}
+        <div class="wm-section">
+          <div class="field">
+            <label class="field-label" htmlFor="wm-preset-name">{messages.presetsTitle}</label>
+            {presets.length > 0 && (
+              <div class="preset-list">
+                {presets.map((p) => (
+                  <div key={p.id} class="preset-chip">
+                    <button
+                      type="button"
+                      class="preset-chip-apply"
+                      onClick={() => {
+                        setConfig(p.config);
+                        showStatus(messages.presetApplied(p.name));
+                      }}
+                    >
+                      {p.name}
+                    </button>
+                    <button
+                      type="button"
+                      class="preset-chip-del"
+                      onClick={() => handleDeletePreset(p.id)}
+                      title={messages.presetDeleteTitle}
+                      aria-label={`${messages.presetDeleteTitle}: ${p.name}`}
+                    >
+                      ×
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+            <div style={{ display: 'flex', gap: '6px' }}>
               <input
+                id="wm-preset-name"
                 type="text"
                 class="input"
-                value={config.text}
-                onInput={(e) => updateConfig('text', e.currentTarget.value)}
+                placeholder={messages.presetPlaceholder}
+                value={presetName}
+                onInput={(e) => setPresetName(e.currentTarget.value)}
               />
+              <button type="button" class="btn btn-sm" onClick={handleSavePreset}>
+                {messages.presetSave}
+              </button>
             </div>
-
-            <div class="field-row">
-              <div class="field" style={{ flex: 1 }}>
-                <span class="field-label">{messages.wmColorLabel}</span>
-                <input
-                  type="color"
-                  value={config.color}
-                  onInput={(e) => updateConfig('color', e.currentTarget.value)}
-                  style={{ width: '100%', height: '32px', border: 'none', background: 'transparent' }}
-                />
-              </div>
-              <label style={{ display: 'flex', alignItems: 'center', gap: '6px', marginTop: '18px', fontSize: '12px' }}>
-                <input
-                  type="checkbox"
-                  checked={config.shadow}
-                  onChange={(e) => updateConfig('shadow', e.currentTarget.checked)}
-                />
-                {messages.wmShadowLabel}
-              </label>
-            </div>
-
-            <div class="field">
-              <div class="field-row">
-                <span class="field-label">{messages.wmFontSizeLabel}</span>
-                <span style={{ fontSize: '12px' }}>{config.fontSizePct}%</span>
-              </div>
+            <div style={{ display: 'flex', gap: '6px' }}>
               <input
-                type="range"
-                min="1.5"
-                max="16"
-                step="0.5"
-                value={config.fontSizePct}
-                onInput={(e) => updateConfig('fontSizePct', parseFloat(e.currentTarget.value))}
-              />
-            </div>
-          </>
-        ) : (
-          <>
-            <div class="field">
-              <span class="field-label">{messages.wmLogoLabel}</span>
-              <input
-                ref={logoInputRef}
+                ref={presetImportRef}
                 type="file"
-                accept="image/png,image/svg+xml,image/webp"
+                accept="application/json,.json"
                 hidden
                 onChange={(e) => {
                   const file = e.currentTarget.files?.[0];
-                  if (file) handleLogoUpload(file);
+                  if (file) handleImportPresets(file);
                   e.currentTarget.value = '';
                 }}
               />
               <button
                 type="button"
                 class="btn btn-sm"
-                onClick={() => logoInputRef.current?.click()}
+                style={{ flex: 1 }}
+                disabled={presets.length === 0}
+                onClick={handleExportPresets}
               >
-                {config.logoDataUrl ? messages.wmLogoReplace : messages.wmLogoSelect}
+                {messages.presetExport}
               </button>
-            </div>
-            <div class="field">
-              <div class="field-row">
-                <span class="field-label">{messages.wmLogoScaleLabel}</span>
-                <span style={{ fontSize: '12px' }}>{config.logoScalePct}%</span>
-              </div>
-              <input
-                type="range"
-                min="5"
-                max="60"
-                step="1"
-                value={config.logoScalePct}
-                onInput={(e) => updateConfig('logoScalePct', parseFloat(e.currentTarget.value))}
-              />
-            </div>
-          </>
-        )}
-
-        {/* Shared Appearance */}
-        <div class="field">
-          <div class="field-row">
-            <span class="field-label">{messages.wmOpacityLabel}</span>
-            <span style={{ fontSize: '12px' }}>{Math.round(config.opacity * 100)}%</span>
-          </div>
-          <input
-            type="range"
-            min="0.05"
-            max="1"
-            step="0.05"
-            value={config.opacity}
-            onInput={(e) => updateConfig('opacity', parseFloat(e.currentTarget.value))}
-          />
-        </div>
-
-        <div class="field">
-          <div class="field-row">
-            <span class="field-label">{messages.wmRotationLabel}</span>
-            <span style={{ fontSize: '12px' }}>{config.rotation}°</span>
-          </div>
-          <input
-            type="range"
-            min="-180"
-            max="180"
-            step="5"
-            value={config.rotation}
-            onInput={(e) => updateConfig('rotation', parseInt(e.currentTarget.value, 10))}
-          />
-        </div>
-
-        {/* Layout Mode */}
-        <div class="field">
-          <span class="field-label">{messages.wmLayoutLabel}</span>
-          <div class="segmented cols-3">
-            <button
-              type="button"
-              class={config.layout === 'anchor' ? 'active' : ''}
-              onClick={() => updateConfig('layout', 'anchor')}
-            >
-              {messages.wmLayoutAnchor}
-            </button>
-            <button
-              type="button"
-              class={config.layout === 'free' ? 'active' : ''}
-              onClick={() => updateConfig('layout', 'free')}
-            >
-              {messages.wmLayoutFree}
-            </button>
-            <button
-              type="button"
-              class={config.layout === 'tile' ? 'active' : ''}
-              onClick={() => updateConfig('layout', 'tile')}
-            >
-              {messages.wmLayoutTile}
-            </button>
-          </div>
-        </div>
-
-        {config.layout === 'anchor' && (
-          <div class="field-row" style={{ alignItems: 'flex-start' }}>
-            <div class="field">
-              <span class="field-label">{messages.wmAnchorLabel}</span>
-              <div class="anchor-grid">
-                {ANCHORS.map((pos) => (
-                  <button
-                    key={pos}
-                    type="button"
-                    class={`anchor-cell ${config.anchor === pos ? 'active' : ''}`}
-                    onClick={() => updateConfig('anchor', pos)}
-                    aria-label={pos}
-                  >
-                    •
-                  </button>
-                ))}
-              </div>
-            </div>
-            <div class="field" style={{ flex: 1 }}>
-              <div class="field-row">
-                <span class="field-label">{messages.wmMarginLabel}</span>
-                <span style={{ fontSize: '12px' }}>{config.marginPct}%</span>
-              </div>
-              <input
-                type="range"
-                min="0"
-                max="15"
-                step="1"
-                value={config.marginPct}
-                onInput={(e) => updateConfig('marginPct', parseInt(e.currentTarget.value, 10))}
-              />
-            </div>
-          </div>
-        )}
-
-        {config.layout === 'free' && (
-          <div class="field" style={{ gap: '8px' }}>
-            <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
-              {messages.wmFreeHint}
-            </div>
-            <div class="field-row">
-              <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
-                X: {Math.round(config.freeX * 100)}% · Y: {Math.round(config.freeY * 100)}%
-              </span>
               <button
                 type="button"
                 class="btn btn-sm"
-                onClick={() =>
-                  setConfig((prev) => ({ ...prev, freeX: 0.5, freeY: 0.5 }))
-                }
+                style={{ flex: 1 }}
+                onClick={() => presetImportRef.current?.click()}
               >
-                {messages.wmCenterBtn}
+                {messages.presetImport}
               </button>
             </div>
           </div>
-        )}
+        </div>
 
-        {config.layout === 'tile' && (
+        {/* 2. Watermark Content */}
+        <div class="wm-section">
+          <div class="field">
+            <span class="field-label">{messages.wmTypeLabel}</span>
+            <div class="segmented" role="group" aria-label={messages.wmTypeLabel}>
+              <button
+                type="button"
+                class={config.kind === 'text' ? 'active' : ''}
+                aria-pressed={config.kind === 'text'}
+                onClick={() => updateConfig('kind', 'text')}
+              >
+                {messages.wmTypeText}
+              </button>
+              <button
+                type="button"
+                class={config.kind === 'image' ? 'active' : ''}
+                aria-pressed={config.kind === 'image'}
+                onClick={() => updateConfig('kind', 'image')}
+              >
+                {messages.wmTypeImage}
+              </button>
+            </div>
+          </div>
+
+          {config.kind === 'text' ? (
+            <>
+              <div class="field">
+                <label class="field-label" htmlFor="wm-text-input">{messages.wmTextLabel}</label>
+                <input
+                  id="wm-text-input"
+                  type="text"
+                  class="input"
+                  value={config.text}
+                  onInput={(e) => updateConfig('text', e.currentTarget.value)}
+                />
+              </div>
+
+              <div class="field-row">
+                <div class="field" style={{ flex: 1 }}>
+                  <label class="field-label" htmlFor="wm-color-input">{messages.wmColorLabel}</label>
+                  <input
+                    id="wm-color-input"
+                    type="color"
+                    value={config.color}
+                    onInput={(e) => updateConfig('color', e.currentTarget.value)}
+                    style={{ width: '100%', height: '32px', border: '1px solid var(--border)', borderRadius: '6px', background: 'var(--bg)', padding: '2px', cursor: 'pointer' }}
+                  />
+                </div>
+                <label style={{ display: 'flex', alignItems: 'center', gap: '6px', marginTop: '18px', fontSize: '12px', cursor: 'pointer' }}>
+                  <input
+                    type="checkbox"
+                    checked={config.shadow}
+                    onChange={(e) => updateConfig('shadow', e.currentTarget.checked)}
+                  />
+                  {messages.wmShadowLabel}
+                </label>
+              </div>
+
+              <div class="field">
+                <div class="field-row">
+                  <label class="field-label" htmlFor="wm-fontsize-range">{messages.wmFontSizeLabel}</label>
+                  <span class="tabular-nums">{config.fontSizePct}%</span>
+                </div>
+                <input
+                  id="wm-fontsize-range"
+                  type="range"
+                  min="1.5"
+                  max="16"
+                  step="0.5"
+                  value={config.fontSizePct}
+                  onInput={(e) => updateConfig('fontSizePct', parseFloat(e.currentTarget.value))}
+                />
+              </div>
+            </>
+          ) : (
+            <>
+              <div class="field">
+                <span class="field-label">{messages.wmLogoLabel}</span>
+                <input
+                  ref={logoInputRef}
+                  type="file"
+                  accept="image/png,image/svg+xml,image/webp"
+                  hidden
+                  onChange={(e) => {
+                    const file = e.currentTarget.files?.[0];
+                    if (file) handleLogoUpload(file);
+                    e.currentTarget.value = '';
+                  }}
+                />
+                <button
+                  type="button"
+                  class="btn btn-sm"
+                  onClick={() => logoInputRef.current?.click()}
+                >
+                  {config.logoDataUrl ? messages.wmLogoReplace : messages.wmLogoSelect}
+                </button>
+              </div>
+              <div class="field">
+                <div class="field-row">
+                  <label class="field-label" htmlFor="wm-logoscale-range">{messages.wmLogoScaleLabel}</label>
+                  <span class="tabular-nums">{config.logoScalePct}%</span>
+                </div>
+                <input
+                  id="wm-logoscale-range"
+                  type="range"
+                  min="5"
+                  max="60"
+                  step="1"
+                  value={config.logoScalePct}
+                  onInput={(e) => updateConfig('logoScalePct', parseFloat(e.currentTarget.value))}
+                />
+              </div>
+            </>
+          )}
+        </div>
+
+        {/* 3. Appearance & Layout */}
+        <div class="wm-section">
           <div class="field">
             <div class="field-row">
-              <span class="field-label">{messages.wmTileSpacingLabel}</span>
-              <span style={{ fontSize: '12px' }}>{config.tileSpacingPct}%</span>
+              <label class="field-label" htmlFor="wm-opacity-range">{messages.wmOpacityLabel}</label>
+              <span class="tabular-nums">{Math.round(config.opacity * 100)}%</span>
             </div>
             <input
+              id="wm-opacity-range"
               type="range"
-              min="12"
-              max="75"
-              step="2"
-              value={config.tileSpacingPct}
-              onInput={(e) => updateConfig('tileSpacingPct', parseInt(e.currentTarget.value, 10))}
+              min="0.05"
+              max="1"
+              step="0.05"
+              value={config.opacity}
+              onInput={(e) => updateConfig('opacity', parseFloat(e.currentTarget.value))}
             />
           </div>
-        )}
 
-        {/* Export Settings */}
-        <div class="field-row">
-          <div class="field" style={{ flex: 1 }}>
-            <span class="field-label">{messages.wmExportFormatLabel}</span>
-            <select
-              class="select"
-              value={config.exportFormat}
-              onChange={(e) => updateConfig('exportFormat', e.currentTarget.value as ExportFormat)}
-            >
-              <option value="image/png">{messages.wmFormatPng}</option>
-              <option value="image/jpeg">JPEG</option>
-              <option value="image/webp">WebP</option>
-            </select>
+          <div class="field">
+            <div class="field-row">
+              <label class="field-label" htmlFor="wm-rotation-range">{messages.wmRotationLabel}</label>
+              <span class="tabular-nums">{config.rotation}°</span>
+            </div>
+            <input
+              id="wm-rotation-range"
+              type="range"
+              min="-180"
+              max="180"
+              step="5"
+              value={config.rotation}
+              onInput={(e) => updateConfig('rotation', parseInt(e.currentTarget.value, 10))}
+            />
           </div>
-          {config.exportFormat !== 'image/png' && (
-            <div class="field" style={{ flex: 1 }}>
+
+          <div class="field">
+            <span class="field-label">{messages.wmLayoutLabel}</span>
+            <div class="segmented cols-3" role="group" aria-label={messages.wmLayoutLabel}>
+              <button
+                type="button"
+                class={config.layout === 'anchor' ? 'active' : ''}
+                aria-pressed={config.layout === 'anchor'}
+                onClick={() => updateConfig('layout', 'anchor')}
+              >
+                {messages.wmLayoutAnchor}
+              </button>
+              <button
+                type="button"
+                class={config.layout === 'free' ? 'active' : ''}
+                aria-pressed={config.layout === 'free'}
+                onClick={() => updateConfig('layout', 'free')}
+              >
+                {messages.wmLayoutFree}
+              </button>
+              <button
+                type="button"
+                class={config.layout === 'tile' ? 'active' : ''}
+                aria-pressed={config.layout === 'tile'}
+                onClick={() => updateConfig('layout', 'tile')}
+              >
+                {messages.wmLayoutTile}
+              </button>
+            </div>
+          </div>
+
+          {config.layout === 'anchor' && (
+            <div class="field-row" style={{ alignItems: 'flex-start' }}>
+              <div class="field">
+                <span class="field-label">{messages.wmAnchorLabel}</span>
+                <div class="anchor-grid" role="group" aria-label={messages.wmAnchorLabel}>
+                  {ANCHORS.map((pos) => (
+                    <button
+                      key={pos}
+                      type="button"
+                      class={`anchor-cell ${config.anchor === pos ? 'active' : ''}`}
+                      onClick={() => updateConfig('anchor', pos)}
+                      aria-label={pos}
+                      aria-pressed={config.anchor === pos}
+                    >
+                      •
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div class="field" style={{ flex: 1 }}>
+                <div class="field-row">
+                  <label class="field-label" htmlFor="wm-margin-range">{messages.wmMarginLabel}</label>
+                  <span class="tabular-nums">{config.marginPct}%</span>
+                </div>
+                <input
+                  id="wm-margin-range"
+                  type="range"
+                  min="0"
+                  max="15"
+                  step="1"
+                  value={config.marginPct}
+                  onInput={(e) => updateConfig('marginPct', parseInt(e.currentTarget.value, 10))}
+                />
+              </div>
+            </div>
+          )}
+
+          {config.layout === 'free' && (
+            <div class="field" style={{ gap: '8px' }}>
+              <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
+                {messages.wmFreeHint}
+              </div>
               <div class="field-row">
-                <span class="field-label">{messages.wmQualityLabel}</span>
-                <span style={{ fontSize: '12px' }}>{Math.round(config.exportQuality * 100)}%</span>
+                <span class="tabular-nums">
+                  X: {Math.round(config.freeX * 100)}% · Y: {Math.round(config.freeY * 100)}%
+                </span>
+                <button
+                  type="button"
+                  class="btn btn-sm"
+                  onClick={() =>
+                    setConfig((prev) => ({ ...prev, freeX: 0.5, freeY: 0.5 }))
+                  }
+                >
+                  {messages.wmCenterBtn}
+                </button>
+              </div>
+            </div>
+          )}
+
+          {config.layout === 'tile' && (
+            <div class="field">
+              <div class="field-row">
+                <label class="field-label" htmlFor="wm-tilespacing-range">{messages.wmTileSpacingLabel}</label>
+                <span class="tabular-nums">{config.tileSpacingPct}%</span>
               </div>
               <input
+                id="wm-tilespacing-range"
                 type="range"
-                min="0.5"
-                max="1"
-                step="0.02"
-                value={config.exportQuality}
-                onInput={(e) => updateConfig('exportQuality', parseFloat(e.currentTarget.value))}
+                min="12"
+                max="75"
+                step="2"
+                value={config.tileSpacingPct}
+                onInput={(e) => updateConfig('tileSpacingPct', parseInt(e.currentTarget.value, 10))}
               />
             </div>
           )}
+        </div>
+
+        {/* 4. Export Settings */}
+        <div class="wm-section">
+          <div class="field-row">
+            <div class="field" style={{ flex: 1 }}>
+              <label class="field-label" htmlFor="wm-export-format">{messages.wmExportFormatLabel}</label>
+              <select
+                id="wm-export-format"
+                class="select"
+                value={config.exportFormat}
+                onChange={(e) => updateConfig('exportFormat', e.currentTarget.value as ExportFormat)}
+              >
+                <option value="image/png">{messages.wmFormatPng}</option>
+                <option value="image/jpeg">JPEG</option>
+                <option value="image/webp">WebP</option>
+              </select>
+            </div>
+            {config.exportFormat !== 'image/png' && (
+              <div class="field" style={{ flex: 1 }}>
+                <div class="field-row">
+                  <label class="field-label" htmlFor="wm-quality-range">{messages.wmQualityLabel}</label>
+                  <span class="tabular-nums">{Math.round(config.exportQuality * 100)}%</span>
+                </div>
+                <input
+                  id="wm-quality-range"
+                  type="range"
+                  min="0.5"
+                  max="1"
+                  step="0.02"
+                  value={config.exportQuality}
+                  onInput={(e) => updateConfig('exportQuality', parseFloat(e.currentTarget.value))}
+                />
+              </div>
+            )}
+          </div>
         </div>
       </div>
 
       {/* Right Stage */}
       <div class="wm-stage">
-        <div class="card" style={{ padding: '10px 14px', display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+        <div class="card wm-toolbar">
+          <div class="wm-toolbar-group">
             <input
               ref={addInputRef}
               type="file"
@@ -708,14 +717,23 @@ export function WatermarkTool({ messages }: { messages: Messages }) {
             <button type="button" class="btn btn-sm" onClick={clearAllImages}>
               {messages.clearAll}
             </button>
+            {activeImage && (
+              <span class="wm-meta-badge">
+                {activeImage.img.naturalWidth} × {activeImage.img.naturalHeight}
+              </span>
+            )}
             {statusMsg && (
-              <span style={{ fontSize: '12px', color: 'var(--success)', fontWeight: 500 }}>
-                {statusMsg}
+              <span
+                role="status"
+                aria-live="polite"
+                class={`status-pill ${statusMsg.type}`}
+              >
+                {statusMsg.text}
               </span>
             )}
           </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+          <div class="wm-toolbar-group">
             <button
               type="button"
               class="btn"
@@ -762,24 +780,26 @@ export function WatermarkTool({ messages }: { messages: Messages }) {
         {images.length > 1 && (
           <div class="card thumb-strip">
             {images.map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                class={`thumb-item ${item.id === activeImage?.id ? 'active' : ''}`}
-                onClick={() => setActiveId(item.id)}
-                title={item.name}
-              >
-                <img src={item.previewUrl} alt={item.name} />
-                <span
+              <div key={item.id} class="thumb-item-wrap">
+                <button
+                  type="button"
+                  class={`thumb-item ${item.id === activeImage?.id ? 'active' : ''}`}
+                  onClick={() => setActiveId(item.id)}
+                  title={item.name}
+                  aria-label={item.name}
+                  aria-current={item.id === activeImage?.id ? 'true' : undefined}
+                >
+                  <img src={item.previewUrl} alt={item.name} />
+                </button>
+                <button
+                  type="button"
                   class="thumb-remove"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    removeImage(item.id);
-                  }}
+                  aria-label={`${messages.clearAll}: ${item.name}`}
+                  onClick={() => removeImage(item.id)}
                 >
                   ×
-                </span>
-              </button>
+                </button>
+              </div>
             ))}
           </div>
         )}
