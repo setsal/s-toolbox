@@ -73,19 +73,24 @@ const EMPTY_FORM: AccountFormState = {
   includeQr: true,
 };
 
-function getShareParamFromHash(): string | null {
+function getShareParamFromLocation(): string | null {
   const hash = window.location.hash;
-  const qIndex = hash.indexOf('?');
-  if (qIndex === -1) return null;
-  const params = new URLSearchParams(hash.slice(qIndex + 1));
-  return params.get('d');
+  if (hash) {
+    const raw = hash.startsWith('#') ? hash.slice(1) : hash;
+    const queryPart = raw.includes('?') ? raw.slice(raw.indexOf('?') + 1) : raw;
+    const hashParams = new URLSearchParams(queryPart);
+    const fromHash = hashParams.get('d');
+    if (fromHash !== null) return fromHash;
+  }
+  const searchParams = new URLSearchParams(window.location.search);
+  return searchParams.get('d');
 }
 
 export function TwTransferTool({ messages }: { messages: Messages }) {
   const t = getTwTransferStrings(messages.locale);
 
   const [book, setBook] = useState<TransferBookState>(() => loadTransferBook());
-  const [shareParam, setShareParam] = useState<string | null>(() => getShareParamFromHash());
+  const [shareParam, setShareParam] = useState<string | null>(() => getShareParamFromLocation());
   const [sharedBook, setSharedBook] = useState<TransferBookState | null>(null);
   const [shareError, setShareError] = useState(false);
 
@@ -124,11 +129,15 @@ export function TwTransferTool({ messages }: { messages: Messages }) {
   }, [book]);
 
   useEffect(() => {
-    const onHashChange = () => {
-      setShareParam(getShareParamFromHash());
+    const onLocationChange = () => {
+      setShareParam(getShareParamFromLocation());
     };
-    window.addEventListener('hashchange', onHashChange);
-    return () => window.removeEventListener('hashchange', onHashChange);
+    window.addEventListener('hashchange', onLocationChange);
+    window.addEventListener('popstate', onLocationChange);
+    return () => {
+      window.removeEventListener('hashchange', onLocationChange);
+      window.removeEventListener('popstate', onLocationChange);
+    };
   }, []);
 
   useEffect(() => {
@@ -373,8 +382,8 @@ export function TwTransferTool({ messages }: { messages: Messages }) {
     }
     const payload = buildSharePayload(book.title, book.note, selectedAccounts);
     const encoded = await encodeShareData(payload);
-    const base = `${window.location.origin}${window.location.pathname}`;
-    return `${base}#/tw-transfer?d=${encoded}`;
+    const base = `${window.location.origin}/tw-transfer`;
+    return `${base}#d=${encoded}`;
   };
 
   const handleCopyShareUrl = async () => {
@@ -438,7 +447,8 @@ export function TwTransferTool({ messages }: { messages: Messages }) {
   };
 
   const exitSharedMode = () => {
-    window.location.hash = '#/tw-transfer';
+    history.replaceState(null, '', '/tw-transfer');
+    setShareParam(null);
   };
 
   // --- Shared View Mode ---
