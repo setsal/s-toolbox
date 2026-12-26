@@ -22,10 +22,6 @@ export function saveLocale(locale: Locale): void {
 
 export function applyLocale(locale: Locale): void {
   document.documentElement.lang = locale;
-  document.title =
-    locale === 'en'
-      ? 'S-Toolbox — Minimal Privacy-First Toolbox'
-      : 'S-Toolbox — 極簡安全工具箱';
 }
 
 export interface Messages {

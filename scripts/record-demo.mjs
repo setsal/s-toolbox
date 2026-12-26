@@ -197,7 +197,7 @@ async function recordWatermarkDemo(browser, tmpDir) {
   await installClickVisualizer(context);
 
   const page = await context.newPage();
-  await page.goto(`${BASE_URL}/#/watermark`, { waitUntil: 'networkidle' });
+  await page.goto(`${BASE_URL}/watermark`, { waitUntil: 'networkidle' });
   await page.waitForTimeout(PAUSE.TOOL_OPEN);
 
   await page.locator('input[type="file"]').first().setInputFiles(samplePng);
@@ -253,7 +253,7 @@ async function recordCompressDemo(browser, tmpDir) {
   await installClickVisualizer(context);
 
   const page = await context.newPage();
-  await page.goto(`${BASE_URL}/#/compress`, { waitUntil: 'networkidle' });
+  await page.goto(`${BASE_URL}/compress`, { waitUntil: 'networkidle' });
   await page.waitForTimeout(PAUSE.TOOL_OPEN);
 
   // Upload large 2400x1500 photo
@@ -317,7 +317,7 @@ async function recordPdfMergeDemo(browser, tmpDir) {
   await installClickVisualizer(context);
 
   const page = await context.newPage();
-  await page.goto(`${BASE_URL}/#/pdf-merge`, { waitUntil: 'networkidle' });
+  await page.goto(`${BASE_URL}/pdf-merge`, { waitUntil: 'networkidle' });
   await page.waitForTimeout(PAUSE.TOOL_OPEN);
 
   // Upload two sample PDFs
@@ -362,7 +362,7 @@ async function recordTwTransferDemo(browser, tmpDir) {
   await installClickVisualizer(context);
 
   const page = await context.newPage();
-  await page.goto(`${BASE_URL}/#/tw-transfer`, { waitUntil: 'networkidle' });
+  await page.goto(`${BASE_URL}/tw-transfer`, { waitUntil: 'networkidle' });
   await page.waitForTimeout(PAUSE.TOOL_OPEN);
 
   // Fill card title & note

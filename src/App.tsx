@@ -27,10 +27,8 @@ import './tools/tw-transfer';
 
 const THEME_CYCLE: ThemePreference[] = ['system', 'light', 'dark'];
 
-function getToolIdFromHash(tools: readonly { id: string }[]): string {
-  const hash = window.location.hash;
-  if (!hash || hash === '#') return 'home';
-  const path = hash.replace(/^#\/?/, '').split('?')[0];
+function getToolIdFromPath(tools: readonly { id: string }[]): string {
+  const path = window.location.pathname.replace(/^\/+|\/+$/g, '');
   if (path && tools.some((t) => t.id === path)) {
     return path;
   }
@@ -39,7 +37,7 @@ function getToolIdFromHash(tools: readonly { id: string }[]): string {
 
 export function App() {
   const tools = getTools();
-  const [activeToolId, setActiveToolId] = useState<string>(() => getToolIdFromHash(tools));
+  const [activeToolId, setActiveToolId] = useState<string>(() => getToolIdFromPath(tools));
   const [favoriteIds, setFavoriteIds] = useState<string[]>(() =>
     loadFavorites(tools.map((t) => t.id))
   );
@@ -62,24 +60,18 @@ export function App() {
   }, [locale]);
 
   useEffect(() => {
-    const onHashChange = () => {
-      setActiveToolId(getToolIdFromHash(tools));
+    const onPopState = () => {
+      setActiveToolId(getToolIdFromPath(tools));
     };
-    window.addEventListener('hashchange', onHashChange);
-    return () => window.removeEventListener('hashchange', onHashChange);
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
   }, [tools]);
 
   const handleSelectTool = (id: string) => {
     setActiveToolId(id);
-    if (id === 'home') {
-      if (window.location.hash) {
-        history.replaceState(null, '', window.location.pathname + window.location.search);
-      }
-    } else {
-      const currentPath = window.location.hash.replace(/^#\/?/, '').split('?')[0];
-      if (currentPath !== id) {
-        window.location.hash = `#/${id}`;
-      }
+    const targetPath = id === 'home' ? '/' : `/${id}`;
+    if (window.location.pathname !== targetPath) {
+      history.pushState(null, '', targetPath + window.location.search);
     }
   };
 
@@ -105,6 +97,14 @@ export function App() {
   const activeTool =
     activeToolId === 'home' ? undefined : tools.find((t) => t.id === activeToolId);
   const ActiveComponent = activeTool?.component;
+
+  useEffect(() => {
+    const defaultTitle =
+      locale === 'en'
+        ? 'S-Toolbox — Minimal Privacy-First Toolbox'
+        : 'S-Toolbox — 極簡安全工具箱';
+    document.title = activeTool ? `${activeTool.getName(messages)} — S-Toolbox` : defaultTitle;
+  }, [activeTool, locale, messages]);
 
   return (
     <>
